@@ -2,6 +2,7 @@ const $ = selector => document.querySelector(selector)
 const root = document.documentElement
 const query = $('#query')
 const dialog = $('dialog')
+const projectPage = $('#project')
 const themePicker = $('#theme-picker')
 const themeOptions = $('#theme-options')
 const landscape = window.createLandscape?.($('.landscape'))
@@ -54,7 +55,13 @@ const copy = {
   repo: ['在 GitHub 查看', 'View on GitHub'],
   docs: ['文档仓库', 'Documentation'],
   guide: ['产品指南', 'Product guides'],
-  related: ['相关仓库', 'Related repositories'],
+  back: ['返回项目集', 'Back to projects'],
+  architecture: ['系统架构', 'Architecture'],
+  features: ['技术特点', 'Technical highlights'],
+  overview: ['项目概览', 'Overview'],
+  reference: ['参考资料', 'References'],
+  next: ['下一个项目', 'Next project'],
+  previous: ['上一个项目', 'Previous project'],
 }
 let lang = root.lang === 'en' ? 'en' : 'zh'
 let category = 'all'
@@ -157,8 +164,6 @@ function renderResults() {
 
 function renderLanguage() {
   root.lang = lang === 'en' ? 'en' : 'zh-CN'
-  document.title = local(['samstack · SamuelSupe 的项目集', 'samstack · Projects by SamuelSupe'])
-  $('meta[name="description"]').content = t('description')
   document.querySelectorAll('[data-label]').forEach(el => { el.textContent = t(el.dataset.label) })
   document.querySelectorAll('.locale').forEach(el => el.setAttribute('aria-label', t('language')))
   document.querySelectorAll('[data-lang]').forEach(button => {
@@ -175,6 +180,7 @@ function renderLanguage() {
   renderTheme()
   renderMotion()
   renderResults()
+  showRoute()
 }
 
 function updateLanguageURL() {
@@ -191,7 +197,6 @@ document.querySelectorAll('[data-lang]').forEach(button => {
     savePreference('lang', lang)
     updateLanguageURL()
     renderLanguage()
-    if (dialog.open) showRoute()
   }
 })
 $('#theme').onclick = () => selectTheme(root.dataset.theme === 'night' ? 'day' : 'night')
@@ -243,7 +248,7 @@ $('#reset').onclick = () => {
   $('#clear').click()
 }
 document.addEventListener('keydown', event => {
-  if (event.key !== '/' || dialog.open || event.target === query ||
+  if (event.key !== '/' || dialog.open || !projectPage.hidden || event.target === query ||
       event.metaKey || event.ctrlKey || event.altKey) return
   event.preventDefault()
   query.focus()
@@ -261,18 +266,53 @@ function repoLink(repo, text = repo) {
   return `<a href="${profile}/${repo}" ${external}>${text}${icon('external')}</a>`
 }
 
+function architectureFigure(guide) {
+  const stages = guide.nodes.map(([id, zh, en, tech]) =>
+    `<li>${sprite(id)}<strong>${local([zh, en])}</strong><span class="technology">${tech}</span></li>`
+  )
+  return `<ol class="flow">${stages.join('')}</ol>`
+}
+
 function projectDetail(p) {
+  const guide = guides[p.repo]
+  const { architecture, features } = guide[lang]
+  const reference = Array.isArray(guide.ref) ? local(guide.ref) : guide.ref
   const links = {
     graphlake: [repoLink('graphlake-docs', t('docs'))],
     'git-rg': [repoLink('homebrew-tap', 'Homebrew'), repoLink('scoop-bucket', 'Scoop')],
-  }[p.repo]
-  return `<div class="card-title">${sprite(p.icon)}<h2 id="detail-title">${p.name}</h2></div>
-    ${metadata(p)}
-    <p>${p[lang][0]}</p>
-    <p>${p[lang][1]}</p>
-    <div class="topics">${p.tags.split(' · ').map(tag => `<span>${tag}</span>`).join('')}</div>
-    ${links ? `<div class="related">${t('related')}${links.join('')}</div>` : ''}
-    <a class="primary" href="${profile}/${p.repo}" ${external}>${icon('github')}${t('repo')}${icon('external')}</a>`
+  }[p.repo] || []
+  const index = projects.indexOf(p)
+  function neighbor(delta, key) {
+    const item = projects[(index + delta + projects.length) % projects.length]
+    return `<a href="#project/${item.repo}">${icon('arrow')}${sprite(item.icon)}
+      <span><small>${t(key)}</small>${item.name}</span></a>`
+  }
+  return `<div class="reading">
+      <section>
+        <h2>${t('architecture')}</h2>
+        <p>${architecture}</p>
+        ${architectureFigure(guide)}
+      </section>
+      <section>
+        <h2>${t('features')}</h2>
+        <ol class="feature-list">${features.map(([title, text]) =>
+          `<li><h3>${title}</h3><p>${text}</p></li>`).join('')}</ol>
+      </section>
+    </div>
+    <aside>
+      <h2>${t('overview')}</h2>
+      ${metadata(p)}
+      <p>${p[lang][1]}</p>
+      <div class="topics">${p.tags.split(' · ').map(tag => `<span>${tag}</span>`).join('')}</div>
+      <a class="primary" href="${profile}/${p.repo}" ${external}>${icon('github')}${t('repo')}${icon('external')}</a>
+      <h3>${t('reference')}</h3>
+      <div class="related">
+        ${repoLink(p.repo + '/blob/main/README.md', 'README.md')}
+        ${repoLink(p.repo + '/blob/main/' + reference, reference)}
+        ${links.join('')}
+      </div>
+    </aside>
+    <div class="neighbors">${neighbor(-1, 'previous')}${neighbor(1, 'next')}</div>`
 }
 
 function aboutDetail() {
@@ -294,20 +334,34 @@ function aboutDetail() {
     <a class="primary" href="${profile}" ${external}>${icon('github')}SamuelSupe${icon('external')}</a>`
 }
 
-// Hash routes keep projects shareable, including on static hosts under a path prefix.
+// The index stays mounted to retain the current search, filters and view.
 function showRoute() {
-  const p = projects.find(item => '#project/' + item.repo === location.hash)
-  if (!p && location.hash !== '#about') {
-    dialog.close()
-    return
+  const about = location.hash === '#about'
+  const hash = about ? history.state?.background : location.hash
+  const p = projects.find(item => '#project/' + item.repo === hash)
+  document.body.classList.toggle('project-open', !!p)
+  $('.intro').hidden = !!p
+  $('#projects').hidden = !!p
+  $('.project-intro').hidden = !p
+  projectPage.hidden = !p
+  document.title = p ? p.name + ' · samstack' : local(['samstack · SamuelSupe 的项目集', 'samstack · Projects by SamuelSupe'])
+  $('meta[name="description"]').content = p ? p[lang][0] : t('description')
+  if (p) {
+    $('#project-name').innerHTML = sprite(p.icon) + p.name
+    $('#summary').textContent = p[lang][0]
+    projectPage.innerHTML = projectDetail(p)
   }
-  $('#detail').innerHTML = p ? projectDetail(p) : aboutDetail()
-  if (!dialog.open) dialog.showModal()
-  dialog.scrollTop = 0
+  if (about) {
+    $('#detail').innerHTML = aboutDetail()
+    if (!dialog.open) dialog.showModal()
+    dialog.scrollTop = 0
+  } else {
+    dialog.close()
+  }
 }
 
 function dismiss() {
-  if (history.state?.fromPage) {
+  if (history.state?.background !== undefined) {
     history.back()
   } else {
     history.replaceState(null, '', location.pathname + location.search)
@@ -316,11 +370,37 @@ function dismiss() {
 }
 
 document.addEventListener('click', event => {
-  const link = event.target.closest('a[href^="#project/"], a[href="#about"]')
-  if (!link || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button !== 0) return
+  const link = event.target.closest('a[href^="#"]')
+  if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button !== 0) return
+  const hash = link.hash
+  if (hash === '#about') {
+    event.preventDefault()
+    history.pushState({ background: location.hash }, '', hash)
+    showRoute()
+    return
+  }
+  if (hash.startsWith('#project/')) {
+    event.preventDefault()
+    const origin = projectPage.hidden ? { hash, y: window.scrollY } : history.state?.origin
+    history.pushState({ origin }, '', hash)
+    showRoute()
+    $('#project-name').focus({ preventScroll: true })
+    window.scrollTo({ top: 0, behavior: 'instant' })
+    return
+  }
+  if (projectPage.hidden) return
   event.preventDefault()
-  history.pushState({ fromPage: true }, '', link.hash)
+  if (link.closest('footer')) {
+    window.scrollTo({ top: 0 })
+    return
+  }
+  const origin = hash === '#projects' && history.state?.origin
+  history.pushState(null, '', hash)
   showRoute()
+  if (origin) {
+    document.querySelector(`#results a[href="${origin.hash}"]`)?.focus({ preventScroll: true })
+  }
+  window.scrollTo({ top: origin ? origin.y : $(hash).offsetTop, behavior: 'instant' })
 })
 dialog.oncancel = event => { event.preventDefault(); dismiss() }
 $('#close-dialog').onclick = dismiss
@@ -337,4 +417,3 @@ window.addEventListener('popstate', () => {
 })
 renderLanguage()
 if (lang === 'en') updateLanguageURL()
-showRoute()

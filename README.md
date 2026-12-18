@@ -6,6 +6,10 @@
 
 首页、项目详情和「关于」均可切换中文和英文。分享链接中的 `?lang=en` 或 `?lang=zh` 优先于浏览器内保存的偏好。没有指定语言时使用上次手动选择的语言，首次访问默认中文。
 
+点击项目卡片或列表中的名称，即可进入独立阅读页。每页包含项目概览、系统架构、主路径示意图、三项技术特点和 GitHub 参考资料。图中聚焦一条典型路径，部署选项、并行分支和适用限制在正文中说明。FlowPorts 依据公开指南展示交付流程。
+
+在页尾可切换到相邻项目。点击「返回项目集」可回到当前浏览会话中的筛选结果。可直接分享原有的 `#project/<仓库名>` 链接，仓库名保留大小写，例如 [RustFlux 中文页](https://samuelsupe.github.io/samstack/?lang=zh#project/RustFlux) 和 [RustFlux 英文页](https://samuelsupe.github.io/samstack/?lang=en#project/RustFlux)。
+
 首次访问时，昼夜主题和页顶动画跟随访问者设备的当地时间。06:00 起显示白天，18:00 起显示夜晚，无需定位权限。页面保持打开时会自动切换，从后台返回时会重新检查时间。
 
 点击右上角的太阳或月亮即可手动切换并固定主题。点击旁边的下拉箭头，选择「跟随当地时间」即可恢复自动切换。浏览器会保留手动选择，包括旧版保存的日夜设置。
@@ -22,13 +26,14 @@ GitHub Pages 从 `main` 分支根目录发布。推送更新后，可在 [Action
 orb -m ubuntu python3 -m http.server 4317 --bind 0.0.0.0
 ```
 
-部署到静态托管服务时，复制 `index.html`、`style.css`、`site.js`、`landscape.js`、`projects.js` 和 `assets/`。详情链接使用 `#project/graphlake` 这样的片段，根目录和子目录都可使用。
+部署到静态托管服务时，复制 `index.html`、`style.css`、`project.css`、`site.js`、`landscape.js`、`projects.js`、`guides.js` 和 `assets/`。根目录和子目录都可使用，无需服务器路由重写。
 
 ## 收录与维护
 
 数据来自 [公开仓库](https://github.com/SamuelSupe?tab=repositories) 及各项目 README，快照日期为 2026-12-18。除本站仓库外，31 个仓库中有 26 个独立项目按用途归类，首页前六个对应 GitHub 置顶。GraphLake 文档、git-rg 的 Homebrew 和 Scoop 仓库随主项目列出。featbit 是 Fork，sudoman 仅含许可证，两者在「关于」中链接。项目描述概括公开文档中的能力，实际可用版本请查看各仓库发布说明。
 
 - 在 [projects.js](./projects.js) 修改项目顺序、语言、星标、关键词和双语介绍。每种语言的第一段用于卡片，第二段在详情中补充场景或限制。
+- 在 [guides.js](./guides.js) 中按仓库名维护详情正文。`ref` 是仓库主分支上的补充资料路径，有双语资料时按中文、英文顺序填写两个路径。`nodes` 依次记录图标序号、中文名称、英文名称和技术标注。中英文各自维护 `architecture` 和 `features`。详情布局及移动端纵向图见 [project.css](./project.css)。
 - [site.js](./site.js) 管理分类、界面文案和关联仓库。更新收录范围或数据日期时，同步修改「关于」、页脚与本文档中的说明。
 - 输入 `/` 聚焦搜索，多个关键词以空格分隔。输入完整的语言名（例如 `Go`）按主语言匹配。其他词在项目名称、仓库名、分类、技术关键词和中英文说明里检索。
 - [assets/sprites.png](./assets/sprites.png) 是 6 列、5 行的像素图集。项目的 `icon` 从左上角的 0 开始，逐行编号，每格 24 × 24 像素。

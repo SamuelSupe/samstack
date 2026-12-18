@@ -1,0 +1,128 @@
+/* Project pages keep the original panorama and a shorter masthead. */
+.project-open {
+  --height: max(21.7vw, 352px);
+  min-height: 100svh;
+}
+.project-open .landscape { left: 50% }
+@media (min-width: 721px) {
+  .project-open .landscape { height: max(100%, 30vw); top: 0; bottom: auto }
+  [data-theme="day"] .project-open header::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(var(--sky), transparent 29%),
+      radial-gradient(ellipse 63% 54% at 12% 68%, #e8f8ffbf, #e8f8ff80 49%, transparent 82%);
+  }
+}
+.project-intro { margin-top: 12px; width: min(56%, 620px); text-shadow: 0 1px 7px var(--shadow) }
+.back-link { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 600; padding-block: 6px }
+.back-link .icon, .neighbors a:first-child .icon { transform: rotate(180deg) }
+.back-link .icon { width: 17px; height: 17px }
+.back-link:hover { text-decoration: underline; text-underline-offset: 4px }
+#project-name {
+  display: flex; align-items: center; gap: 17px; margin-block: 13px;
+  font-size: clamp(40px, 4vw, 60px); letter-spacing: -.052em;
+  line-height: 1.12; width: auto; font-weight: 750; outline: none;
+}
+#project-name .pixel { width: 68px; height: 68px }
+#summary { font-size: 18px; font-weight: 540; line-height: 1.66; text-wrap: pretty; max-width: 32em }
+#summary:lang(en) { line-height: 1.5; letter-spacing: -.01em }
+#project {
+  display: grid; grid-template-columns: minmax(0, 1fr) clamp(286px, 25vw, 338px);
+  align-items: start; column-gap: clamp(42px, 5vw, 84px); row-gap: 48px; padding-top: 48px;
+}
+#project p { font-size: 16px; line-height: 1.85; color: var(--muted); text-wrap: pretty; overflow-wrap: anywhere }
+#project p:lang(en) { line-height: 1.72 }
+.reading h2 { font-size: 27px; letter-spacing: -.035em; margin-bottom: 14px }
+.reading section + section { margin-top: 40px }
+#project ol { list-style: none; padding: 0; margin: 0 }
+
+/* Each arrow joins two pixels on the same axis, even when labels wrap. */
+#project .flow {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: radial-gradient(circle, var(--line) .85px, transparent 1px) center / 16px 16px, var(--paper);
+  padding: 32px 12px; margin-top: 22px; border: 1px solid var(--line); border-radius: 14px;
+}
+.flow li { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding-inline: 4px }
+.flow li + li::before, .flow li + li::after { content: ""; position: absolute; color: var(--muted) }
+.flow li + li::before { height: 1.5px; background: currentColor; width: calc(100% - 88px); top: 23px; right: calc(50% + 44px) }
+.flow li + li::after { width: 7px; height: 7px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; right: calc(50% + 44px); top: 19.5px; transform: rotate(45deg) }
+.flow .pixel { width: 48px; height: 48px; margin-bottom: 8px }
+.flow strong { font-size: 15px; font-weight: 650; line-height: 1.3 }
+.technology { color: var(--muted); font: 12px/1.45 ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; max-width: 100% }
+.feature-list { counter-reset: feature }
+.feature-list li { counter-increment: feature; position: relative; padding: 21px 0 23px 50px; border-top: 1px solid var(--line) }
+.feature-list li:last-child { padding-bottom: 0 }
+.feature-list li::before {
+  content: counter(feature, decimal-leading-zero); position: absolute; left: 0; top: 24px; color: var(--focus);
+  font: 650 15px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.feature-list h3 { font-size: 19px; margin-bottom: 7px; letter-spacing: -.015em; line-height: 1.45 }
+
+#project aside { padding: 25px; background: var(--paper); border: 1px solid var(--line); border-radius: 15px; min-width: 0 }
+#project aside h2 { font-size: 19px; letter-spacing: -.025em }
+#project aside p { font-size: 15px; line-height: 1.72 }
+#project .meta { margin: 16px 0; gap: 15px }
+#project .topics { margin-top: 15px }
+#project .primary { justify-content: center; width: 100%; margin-top: 24px; font-size: 15px }
+#project aside h3 { font-size: 15px; letter-spacing: 0; padding-top: 22px; border-top: 1px solid var(--line); margin-top: 24px }
+#project .related { margin-top: 14px; flex-direction: column; align-items: flex-start; gap: 14px; font-size: 14px }
+#project .related a { max-width: 100%; overflow-wrap: anywhere }
+#project .related a:hover { text-decoration: underline }
+.neighbors {
+  grid-column: 1/-1; border-top: 1px solid var(--line); padding-top: 28px;
+  display: flex; align-items: center; justify-content: space-between; gap: 18px;
+}
+.neighbors a { display: flex; align-items: center; gap: 14px; font-size: 19px; font-weight: 650; overflow-wrap: anywhere; min-width: 0 }
+.neighbors a:last-child { flex-direction: row-reverse; text-align: right }
+.neighbors small { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 500; color: var(--muted) }
+.neighbors .pixel { width: 40px; height: 40px }
+.neighbors a:hover { color: var(--focus) }
+.project-open footer { margin-top: 38px }
+
+@media (max-width: 1120px) {
+  #project { column-gap: 32px }
+  #project aside { padding: 20px }
+  #summary { font-size: 16px }
+  .project-intro { width: 54% }
+  .flow li + li::before { width: calc(100% - 72px); right: calc(50% + 36px) }
+  .flow li + li::after { right: calc(50% + 36px) }
+}
+@media (max-width: 960px) {
+  #project { grid-template-columns: 1fr; row-gap: 32px; padding-top: 34px }
+  #project aside { padding: 26px }
+  #project .primary { width: fit-content }
+  #project .meta { max-width: 300px }
+  #project .related { flex-direction: row; flex-wrap: wrap; gap: 12px 20px }
+  .project-intro { width: 58% }
+  #project-name .pixel { width: 56px; height: 56px }
+}
+@media (max-width: 720px) {
+  .project-open { --height: auto }
+  .project-open header { min-height: 400px; padding-bottom: 170px }
+  .project-open .landscape { height: 204px; left: calc(100% - 256px) }
+  [data-theme="night"] .project-open header::before { height: 100px; top: auto; right: 136px; bottom: 94px }
+  .project-intro { margin-top: 6px; width: 100% }
+  #project-name { font-size: clamp(30px, 8vw, 40px); gap: 11px; margin: 10px 0 }
+  #project-name .pixel { width: 48px; height: 48px }
+  #summary, #summary:lang(en) { font-size: 15px; line-height: 1.6; max-width: 28em }
+  .back-link { font-size: 13px }
+  .reading h2 { font-size: 23px }
+  .reading section + section { margin-top: 30px }
+  .feature-list li { padding: 17px 0 19px 34px }
+  .feature-list li::before { font-size: 14px; top: 20px }
+  .feature-list h3 { font-size: 17px }
+  #project p { font-size: 15px }
+  #project { padding-top: 26px; row-gap: 28px }
+  #project aside { padding: 20px }
+  #project .primary { width: 100% }
+  .neighbors a { font-size: 16px; gap: 8px }
+  .neighbors .pixel { display: none }
+  .neighbors small { font-size: 12px }
+  .neighbors .icon { width: 16px; height: 16px }
+}
+@media (max-width: 580px) {
+  #project .flow { grid-template-columns: 1fr; padding: 22px clamp(20px, 9vw, 44px); gap: 28px }
+  .flow li { display: grid; grid-template-columns: 44px 1fr; column-gap: 21px; row-gap: 2px; text-align: left; padding: 0 }
+  .flow li .pixel { grid-row: 1 / 3; margin: 0; width: 44px; height: 44px }
+  .flow li + li::before { width: 1.5px; height: 15px; top: -22px; left: 21px }
+  .flow li + li::after { left: 17.5px; top: -16px; transform: rotate(135deg) }
+}
