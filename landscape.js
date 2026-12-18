@@ -1,3 +1,5 @@
+const sceneryURL = new URL('assets/', document.currentScript.src)
+
 // Both panoramas have four 960 × 208 strips, in back-to-front order.
 function createLandscape(stage) {
   const canvas = stage.querySelector('canvas')
@@ -136,7 +138,7 @@ function createLandscape(stage) {
         draw()
         updatePlayback()
       }
-      image.src = night ? 'assets/night.png?v=2' : 'assets/day.png?v=2'
+      image.src = new URL(night ? 'night.png?v=2' : 'day.png?v=2', sceneryURL)
     },
     setPaused(value) {
       paused = value

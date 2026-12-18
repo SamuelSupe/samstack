@@ -6,87 +6,24 @@
   <title>samstack · SamuelSupe 的项目集</title>
   <meta name="description" content="浏览 SamuelSupe 的 GitHub 项目，探索 Rust 和 Go 构建的数据库、云原生服务、AI 工具、可观测性与流处理系统。">
   <link rel="icon" href="assets/stack.png">
-  <script>
-    const linkLanguage = new URLSearchParams(location.search).get('lang')
-    let preferredLanguage
-    let themeMode = 'auto'
-    try {
-      const storedTheme = localStorage.getItem('samstack.theme')
-      if (storedTheme === 'day' || storedTheme === 'night') themeMode = storedTheme
-      preferredLanguage = localStorage.getItem('samstack.lang')
-    } catch {}
-    // Resolve before loading styles so night visitors never see a light first frame.
-    function currentTheme(now = new Date()) {
-      if (themeMode !== 'auto') return themeMode
-      const hour = now.getHours()
-      return hour >= 6 && hour < 18 ? 'day' : 'night'
-    }
-    document.documentElement.dataset.theme = currentTheme()
-    const initialLanguage = ['zh', 'en'].includes(linkLanguage) ? linkLanguage : preferredLanguage
-    if (initialLanguage === 'en') document.documentElement.lang = 'en'
-  </script>
-  <link rel="stylesheet" href="style.css?v=4">
+  <script src="preferences.js"></script>
+  <link rel="stylesheet" href="style.css?v=5">
   <link rel="stylesheet" href="project.css">
   <script defer src="projects.js"></script>
   <script defer src="guides.js"></script>
-  <script defer src="landscape.js"></script>
-  <script defer src="site.js?v=4"></script>
+  <script defer src="landscape.js?v=2"></script>
+  <script defer src="shell.js"></script>
+  <script defer src="site.js?v=5"></script>
 </head>
 <body>
-  <svg class="definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7A11.6 11.6 0 0 0 8.33 23.3c.58.11.79-.25.79-.56v-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.04 1.77 2.71 1.26 3.38.96.11-.75.41-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.45-2.31 1.19-3.12-.12-.3-.52-1.48.11-3.08 0 0 .98-.31 3.2 1.19a11.07 11.07 0 0 1 5.81 0c2.21-1.5 3.18-1.19 3.18-1.19.64 1.6.24 2.78.12 3.08a4.5 4.5 0 0 1 1.19 3.12c0 4.46-2.72 5.44-5.31 5.73.42.36.79 1.07.79 2.16v3.19c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></symbol>
-    <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M5.5 5H19v13.5"/></symbol>
-    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></symbol>
-    <symbol id="moon" viewBox="0 0 24 24"><path d="M21 13.4A9.2 9.2 0 0 1 10.6 3a9.2 9.2 0 1 0 10.4 10.4Z"/></symbol>
-    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 1v2.5m0 17V23M1 12h2.5m17 0H23M4.2 4.2 6 6m12 12 1.8 1.8m0-15.6L18 6M6 18l-1.8 1.8"/></symbol>
-    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l4 2.5"/></symbol>
-    <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
-    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
-    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.7" cy="10.7" r="7.3"/><path d="m16.2 16.2 5 5"/></symbol>
-    <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
-    <symbol id="list" viewBox="0 0 24 24"><path d="M8.5 5.5H21m-12.5 6.5H21M8.5 18.5H21M3 5.5h1m-1 6.5h1m-1 6.5h1"/></symbol>
-    <symbol id="star" viewBox="0 0 24 24"><path d="m12 2 3.03 6.37 6.97.95-5.1 4.93L18.16 21 12 17.74 5.84 21l1.26-6.75L2 9.32l6.97-.95Z"/></symbol>
-    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
-    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
-    <symbol id="up" viewBox="0 0 24 24"><path d="M12 21V4m-7 7 7-7 7 7"/></symbol>
-    <symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4h5v16H5zm9 0h5v16h-5z"/></symbol>
-    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3 21 12 6 21Z"/></symbol>
-  </svg>
   <header id="top">
-    <div class="landscape" aria-hidden="true">
-      <canvas width="960" height="208"></canvas>
-      <div class="smoke"><i></i><i></i><i></i><i></i></div>
-    </div>
-    <button id="motion" hidden><svg class="icon" aria-hidden="true"><use href="#pause"/></svg></button>
     <div class="wrap">
       <nav>
-        <a href="#top" class="brand"><img src="assets/stack.png" alt="" width="36" height="36">samstack</a>
+        <a href="#top" class="brand" aria-label="samstack"><img src="assets/stack.png" alt="" width="36" height="36">samstack</a>
         <div class="navlinks">
           <a href="#projects" data-label="projects">项目集</a>
+          <a href="stack/" data-label="stack">技术栈</a>
           <a href="#about" data-label="about">关于</a>
-        </div>
-        <div class="utilities">
-          <div class="locale" role="group">
-            <svg class="icon" aria-hidden="true"><use href="#globe"/></svg>
-            <button data-lang="zh" lang="zh-CN" aria-label="简体中文">中文</button>
-            <span aria-hidden="true">/</span>
-            <button data-lang="en" lang="en" aria-label="English">EN</button>
-          </div>
-          <div class="theme-control">
-            <button id="theme" aria-label="切换到夜间模式"><svg class="icon"><use href="#moon"/></svg></button>
-            <button id="theme-picker" aria-controls="theme-options" aria-expanded="false" aria-label="选择昼夜模式">
-              <svg class="icon"><use href="#chevron"/></svg>
-            </button>
-            <div id="theme-options" role="group" aria-labelledby="theme-picker" hidden>
-              <button data-mode="auto">
-                <svg class="icon"><use href="#clock"/></svg>
-                <span><span data-label="autoMode"></span><small data-label="dayHours"></small></span>
-                <svg class="icon tick"><use href="#check"/></svg>
-              </button>
-              <button data-mode="day"><svg class="icon"><use href="#sun"/></svg><span data-label="dayMode"></span><svg class="icon tick"><use href="#check"/></svg></button>
-              <button data-mode="night"><svg class="icon"><use href="#moon"/></svg><span data-label="nightMode"></span><svg class="icon tick"><use href="#check"/></svg></button>
-            </div>
-          </div>
         </div>
       </nav>
       <div class="project-intro" hidden>
@@ -133,16 +70,5 @@
       <p lang="en">Enable JavaScript to browse projects or <a href="https://github.com/SamuelSupe?tab=repositories">view the repositories on GitHub</a>.</p>
     </noscript>
   </main>
-  <footer class="wrap">
-    <a href="https://github.com/SamuelSupe?tab=repositories" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#github"/></svg>SamuelSupe</a>
-    <span data-label="snapshot">GitHub 数据更新于 2026-12-18</span>
-    <a href="#top"><span data-label="top">回到顶部</span><svg class="icon"><use href="#up"/></svg></a>
-  </footer>
-  <dialog aria-labelledby="detail-title">
-    <div class="dialog-actions">
-      <button id="close-dialog" autofocus><svg class="icon"><use href="#close"/></svg></button>
-    </div>
-    <div id="detail"></div>
-  </dialog>
 </body>
 </html>

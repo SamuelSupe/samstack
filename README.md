@@ -2,9 +2,13 @@
 
 [中文](https://samuelsupe.github.io/samstack/?lang=zh) · [English](https://samuelsupe.github.io/samstack/?lang=en) · [浏览示例项目](https://samuelsupe.github.io/samstack/?lang=zh#project/graphlake)
 
+[技术栈](https://samuelsupe.github.io/samstack/stack/?lang=zh) · [Tech stack](https://samuelsupe.github.io/samstack/stack/?lang=en)
+
 [SamuelSupe](https://github.com/SamuelSupe) 的中英文 GitHub 项目集。站点由静态 HTML、CSS、JavaScript 和本地像素画组成，无需构建、服务端接口或 GitHub 令牌。
 
-首页、项目详情和「关于」均可切换中文和英文。分享链接中的 `?lang=en` 或 `?lang=zh` 优先于浏览器内保存的偏好。没有指定语言时使用上次手动选择的语言，首次访问默认中文。
+首页、技术栈、项目详情和「关于」均可切换中文和英文。分享链接中的 `?lang=en` 或 `?lang=zh` 优先于浏览器内保存的偏好。没有指定语言时使用上次手动选择的语言，首次访问默认中文。
+
+「技术栈」按主要职责将项目分为六层，从上到下依次是应用与工具、服务与网关、计算与分析、采集与传输、数据存储、系统基础。每个项目只出现一次，层级不代表项目之间的依赖关系。点击层标题可分享该层的链接，例如[数据存储层](https://samuelsupe.github.io/samstack/stack/?lang=zh#storage)。从技术栈进入详情后，点击「返回技术栈」会定位到当前项目。
 
 点击项目卡片或列表中的名称，即可进入独立阅读页。每页包含项目概览、系统架构、主路径示意图、三项技术特点和 GitHub 参考资料。图中聚焦一条典型路径，部署选项、并行分支和适用限制在正文中说明。FlowPorts 依据公开指南展示交付流程。
 
@@ -26,7 +30,7 @@ GitHub Pages 从 `main` 分支根目录发布。推送更新后，可在 [Action
 orb -m ubuntu python3 -m http.server 4317 --bind 0.0.0.0
 ```
 
-部署到静态托管服务时，复制 `index.html`、`style.css`、`project.css`、`site.js`、`landscape.js`、`projects.js`、`guides.js` 和 `assets/`。根目录和子目录都可使用，无需服务器路由重写。
+部署到静态托管服务时，复制根目录的 `index.html`、所有 `.css` 和 `.js` 文件，以及完整的 `stack/` 和 `assets/` 目录。根目录和子目录都可使用，无需服务器路由重写。
 
 ## 收录与维护
 
@@ -34,7 +38,8 @@ orb -m ubuntu python3 -m http.server 4317 --bind 0.0.0.0
 
 - 在 [projects.js](./projects.js) 修改项目顺序、语言、星标、关键词和双语介绍。每种语言的第一段用于卡片，第二段在详情中补充场景或限制。
 - 在 [guides.js](./guides.js) 中按仓库名维护详情正文。`ref` 是仓库主分支上的补充资料路径，有双语资料时按中文、英文顺序填写两个路径。`nodes` 依次记录图标序号、中文名称、英文名称和技术标注。中英文各自维护 `architecture` 和 `features`。详情布局及移动端纵向图见 [project.css](./project.css)。
-- [site.js](./site.js) 管理分类、界面文案和关联仓库。更新收录范围或数据日期时，同步修改「关于」、页脚与本文档中的说明。
+- 在 [stack/stack.js](./stack/stack.js) 中按仓库名维护项目所在层和双语短说明。各层插图按从上到下的顺序排列在 [stack/layers.svg](./stack/layers.svg) 中。
+- [site.js](./site.js) 管理分类、项目详情和关联仓库。[preferences.js](./preferences.js) 在显示页面前读取主题和语言，[shell.js](./shell.js) 管理共用的导航控件、文案、页脚和「关于」。更新收录范围或数据日期时，同步修改「关于」、页脚与本文档中的说明。
 - 输入 `/` 聚焦搜索，多个关键词以空格分隔。输入完整的语言名（例如 `Go`）按主语言匹配。其他词在项目名称、仓库名、分类、技术关键词和中英文说明里检索。
 - [assets/sprites.png](./assets/sprites.png) 是 6 列、5 行的像素图集。项目的 `icon` 从左上角的 0 开始，逐行编号，每格 24 × 24 像素。
 - [landscape.js](./landscape.js) 读取 `assets/day.png` 和 `assets/night.png`。每张图从上到下有四层，每层 960 × 208 像素，依次为天空与湖水、积云、高云、山林与小屋。
