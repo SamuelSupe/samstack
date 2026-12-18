@@ -107,9 +107,27 @@ nav { height: clamp(76px, 6vw, 90px); gap: 32px; font-size: 15px; font-weight: 6
 .locale button { min-height: 38px; padding-inline: 6px; opacity: .7; font-weight: 500 }
 .locale button[aria-pressed="true"] { opacity: 1; font-weight: 750; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px }
 .locale button:hover { opacity: 1 }
-#theme { width: 32px; margin-right: -5px }
+.theme-control { position: relative; display: flex; z-index: 1; margin-right: -6px }
+#theme { width: 32px }
 #theme .icon { width: 22px; height: 22px; stroke-width: 2 }
-.navlinks a:hover, #theme:hover { opacity: .62 }
+#theme-picker { width: 24px }
+#theme-picker .icon { width: 17px; height: 17px; stroke-width: 2.3 }
+#theme-picker[aria-expanded="true"] .icon { transform: rotate(180deg) }
+.navlinks a:hover, #theme:hover, #theme-picker:hover { opacity: .62 }
+#theme-options {
+  position: absolute; top: calc(100% + 6px); right: 0; width: 220px; padding: 6px;
+  color: var(--ink); background: var(--paper); border: 1px solid var(--line);
+  border-radius: 13px; box-shadow: 0 8px 30px #10203924;
+}
+#theme-options button {
+  width: 100%; display: flex; justify-content: start; gap: 11px; text-align: left;
+  padding: 9px 10px; border-radius: 8px; font-size: 14px; font-weight: 500;
+}
+#theme-options button:hover, #theme-options button:focus-visible { background: var(--soft) }
+#theme-options small { display: block; color: var(--muted); font-size: 12px; margin-top: 3px }
+#theme-options .icon { width: 18px; height: 18px }
+#theme-options .tick { margin-left: auto; color: var(--focus); stroke-width: 2.4 }
+#theme-options [aria-pressed="false"] .tick { visibility: hidden }
 .intro { position: absolute; top: 29.8% }
 h1 { width: clamp(380px, 33.8vw, 500px); line-height: 0 }
 .title-art { width: 100%; height: auto; filter: drop-shadow(0 4px 0 var(--shadow)) }
@@ -337,10 +355,12 @@ dialog::backdrop { background: #101e3375; backdrop-filter: blur(4px) }
   .brand img { width: 27px; height: 27px }
   nav { gap: 9px; font-size: 13px }
   .utilities { gap: 6px }
+  #theme { width: 27px }
+  #theme-picker { width: 21px }
 }
 @media (max-width: 375px) {
   nav { gap: 12px }
-  .navlinks, .utilities { gap: 10px }
+  .navlinks { gap: 10px }
   .wrap, .intro { width: calc(100% - 32px) }
   .navlinks a:first-child { display: none }
   .intro p, :lang(en) .intro p { font-size: 14px }

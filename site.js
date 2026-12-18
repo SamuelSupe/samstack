@@ -2,6 +2,8 @@ const $ = selector => document.querySelector(selector)
 const root = document.documentElement
 const query = $('#query')
 const dialog = $('dialog')
+const themePicker = $('#theme-picker')
+const themeOptions = $('#theme-options')
 const landscape = window.createLandscape?.($('.landscape'))
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
 let paused = reduceMotion.matches
@@ -42,6 +44,11 @@ const copy = {
   close: ['关闭', 'Close'],
   day: ['切换到日间模式', 'Use light theme'],
   night: ['切换到夜间模式', 'Use dark theme'],
+  chooseTheme: ['选择昼夜模式', 'Choose theme'],
+  autoMode: ['跟随当地时间', 'Follow local time'],
+  dayHours: ['白天 06:00–18:00', 'Daytime 06:00–18:00'],
+  dayMode: ['固定白天', 'Always light'],
+  nightMode: ['固定夜晚', 'Always dark'],
   pause: ['暂停背景动画', 'Pause background animation'],
   play: ['播放背景动画', 'Play background animation'],
   repo: ['在 GitHub 查看', 'View on GitHub'],
@@ -64,11 +71,36 @@ function label(element, text) {
   element.title = text
 }
 
+let themeTimer
 function renderTheme() {
-  const night = root.dataset.theme === 'night'
+  clearTimeout(themeTimer)
+  const now = new Date()
+  const theme = currentTheme(now)
+  const night = theme === 'night'
+  root.dataset.theme = theme
   label($('#theme'), t(night ? 'day' : 'night'))
   $('#theme use').setAttribute('href', night ? '#sun' : '#moon')
+  label(themePicker, t('chooseTheme'))
+  for (const button of themeOptions.children) {
+    button.setAttribute('aria-pressed', button.dataset.mode === themeMode)
+  }
   landscape?.setTheme(night)
+  // Recheck at minute boundaries so clock and time-zone changes take effect too.
+  if (themeMode === 'auto' && !document.hidden) {
+    themeTimer = setTimeout(renderTheme, 60_000 - now.getTime() % 60_000)
+  }
+}
+
+function toggleThemeOptions(open) {
+  themeOptions.hidden = !open
+  themePicker.setAttribute('aria-expanded', open)
+}
+
+function selectTheme(mode) {
+  themeMode = mode
+  savePreference('theme', mode)
+  renderTheme()
+  toggleThemeOptions(false)
 }
 
 function renderMotion() {
@@ -162,11 +194,27 @@ document.querySelectorAll('[data-lang]').forEach(button => {
     if (dialog.open) showRoute()
   }
 })
-$('#theme').onclick = () => {
-  root.dataset.theme = root.dataset.theme === 'night' ? 'day' : 'night'
-  savePreference('theme', root.dataset.theme)
-  renderTheme()
+$('#theme').onclick = () => selectTheme(root.dataset.theme === 'night' ? 'day' : 'night')
+themePicker.onclick = () => toggleThemeOptions(themeOptions.hidden)
+themeOptions.onclick = event => {
+  const option = event.target.closest('[data-mode]')
+  if (!option) return
+  selectTheme(option.dataset.mode)
+  themePicker.focus({ preventScroll: true })
 }
+for (const type of ['click', 'focusin']) {
+  document.addEventListener(type, event => {
+    if (!themeOptions.hidden && !event.target.closest('.theme-control')) toggleThemeOptions(false)
+  })
+}
+$('.theme-control').addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || themeOptions.hidden) return
+  toggleThemeOptions(false)
+  themePicker.focus()
+})
+document.addEventListener('visibilitychange', renderTheme)
+window.addEventListener('pageshow', renderTheme)
+window.addEventListener('focus', renderTheme)
 $('#motion').onclick = () => {
   paused = !paused
   savePreference('paused', paused)
