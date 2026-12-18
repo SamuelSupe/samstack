@@ -22,24 +22,13 @@ function metadata(project) {
   </div>`
 }
 
-function websiteLink({ website, name }, compact = false) {
-  if (!website) return ''
-  const href = Array.isArray(website) ? local(website) : website
-  const text = local(['访问官网', 'Visit website'])
-  const label = name + ' · ' + text
-  if (compact) {
-    return `<a class="go website" href="${href}" ${external} aria-label="${label}" title="${label}">${icon('globe')}</a>`
-  }
-  return `<a class="primary website" href="${href}" ${external}>${icon('globe')}${text}${icon('external')}</a>`
-}
-
 function card(project) {
   const { name, repo, icon: id } = project
   return `<article>
     <div class="card-title">${sprite(id)}
       <h3><a href="#project/${repo}">${name}</a></h3>
     </div>
-    ${websiteLink(project, true)}
+    ${websiteLink(project, 'card')}
     <a class="go" href="${profile}/${repo}" ${external} aria-label="${name} · GitHub" title="${name} · GitHub">${icon('github')}</a>
     <p>${project[lang][0]}</p>
     ${metadata(project)}

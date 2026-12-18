@@ -93,9 +93,12 @@ function renderStack() {
 
   function entry([repo, zh, en]) {
     const p = byRepo.get(repo)
-    return `<li><a id="p-${repo}" href="${home}&amp;from=stack#project/${repo}" title="${p[lang][0]}">
-      ${sprite(p.icon)}<strong>${p.name}</strong><span>${local([zh, en])}</span>
-    </a></li>`
+    return `<li>
+      <a class="project-link" id="p-${repo}" href="${home}&amp;from=stack#project/${repo}" title="${p[lang][0]}">
+        ${sprite(p.icon)}<strong>${p.name}</strong><span>${local([zh, en])}</span>
+      </a>
+      ${websiteLink(p, 'stack')}
+    </li>`
   }
 
   stack.innerHTML = layers.map(({ id, title, items }, i) =>

@@ -205,6 +205,18 @@ function repoLink(repo, text = repo) {
   return `<a href="${profile}/${repo}" ${external}>${text}${icon('external')}</a>`
 }
 
+function websiteLink({ website, name }, view = 'detail') {
+  if (!website) return ''
+  const href = Array.isArray(website) ? local(website) : website
+  const text = local(['访问官网', 'Visit website'])
+  if (view === 'detail') {
+    return `<a class="primary website" href="${href}" ${external}>${icon('globe')}${text}${icon('external')}</a>`
+  }
+  const label = name + ' · ' + text
+  const caption = view === 'stack' ? `<span>${local(['官网', 'Website'])}</span>` : ''
+  return `<a class="${view === 'card' ? 'go ' : ''}website" href="${href}" ${external} aria-label="${label}" title="${label}">${icon('globe')}${caption}</a>`
+}
+
 function aboutDetail() {
   const intro = local([
     '我是 SamuelSupe。这里整理了我在 GitHub 上的 26 个项目。项目集首页的前六个来自 GitHub 个人主页置顶。',

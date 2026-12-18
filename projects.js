@@ -63,7 +63,7 @@ const projects = [
   },
   {
     repo: 'graphdb', name: 'GGraphDB', category: 'db', icon: 7,
-    website: 'https://samuelsupe.github.io/graphdb/',
+    website: ['https://samuelsupe.github.io/graphdb/zh/', 'https://samuelsupe.github.io/graphdb/'],
     lang: 'Go', stars: 6, tags: 'GraphQL · Raft',
     zh: ["多租户属性图数据库，存储实体及其关系，支持图查询、租户分片和 Raft 复制。",
          "适合需要持续写入和维护关系数据的应用。可从单进程、本地磁盘起步，在管理控制台中维护图数据，再按可用性和容量需求增加副本或分片。"],
@@ -170,6 +170,7 @@ const projects = [
   },
   {
     repo: 'microsystem', name: 'MicroSystem', category: 'dev', icon: 20,
+    website: ['https://samuelsupe.github.io/microsystem/', 'https://samuelsupe.github.io/microsystem/?lang=en'],
     lang: 'Rust', stars: 1, tags: 'OS · QEMU · RISC-V',
     zh: ["在 AI 辅助下构建的实验性操作系统，从多架构微内核延伸到网络、存储和图形界面。",
          "这是一个研究原型，可在 QEMU 中启动 AArch64、RV64GC 和 x86_64 三种架构的系统，观察内核隔离、用户态服务和应用如何协作。"],
