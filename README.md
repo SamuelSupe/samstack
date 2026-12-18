@@ -1,0 +1,26 @@
+# samstack
+
+[访问网站](https://samuelsupe.github.io/samstack/) · [浏览示例项目](https://samuelsupe.github.io/samstack/#project/graphlake)
+
+[SamuelSupe](https://github.com/SamuelSupe) 的中英文 GitHub 项目集。站点由静态 HTML、CSS、JavaScript 和本地像素画组成，无需构建、服务端接口或 GitHub 令牌。
+
+## 预览与发布
+
+GitHub Pages 从 `main` 分支根目录发布。推送更新后，可在 [Actions](https://github.com/SamuelSupe/samstack/actions) 查看部署状态。`.nojekyll` 让 Pages 直接提供静态文件。
+
+本地直接打开 [index.html](./index.html) 即可浏览。也可以在 OrbStack 的 Ubuntu 中启动静态服务。
+
+```sh
+orb -m ubuntu python3 -m http.server 4317 --bind 0.0.0.0
+```
+
+部署到静态托管服务时，复制 `index.html`、`style.css`、`site.js`、`projects.js` 和 `assets/`。详情链接使用 `#project/graphlake` 这样的片段，根目录和子目录都可使用。
+
+## 收录与维护
+
+数据来自 [公开仓库](https://github.com/SamuelSupe?tab=repositories) 及各项目 README，快照日期为 2026-12-18。除本站仓库外，31 个仓库中有 26 个独立项目按用途归类，首页前六个对应 GitHub 置顶。GraphLake 文档、git-rg 的 Homebrew 和 Scoop 仓库随主项目列出。featbit 是 Fork，sudoman 仅含许可证，两者在「关于」中链接。项目描述概括公开文档中的能力，实际可用版本请查看各仓库发布说明。
+
+- 在 [projects.js](./projects.js) 修改项目顺序、语言、星标、关键词和双语介绍。每种语言的第一段用于卡片，第二段在详情中补充场景或限制。
+- [site.js](./site.js) 管理分类、界面文案和关联仓库。更新收录范围或数据日期时，同步修改「关于」、页脚与本文档中的说明。
+- 输入 `/` 聚焦搜索，多个关键词以空格分隔。输入完整的语言名（例如 `Go`）按主语言匹配。其他词在项目名称、仓库名、分类、技术关键词和中英文说明里检索。
+- [assets/sprites.png](./assets/sprites.png) 是 6 列、5 行的像素图集。项目的 `icon` 从左上角的 0 开始，逐行编号，每格 24 × 24 像素。
