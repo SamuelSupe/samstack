@@ -1,5 +1,6 @@
 const $ = selector => document.querySelector(selector)
 const root = document.documentElement
+const trackURL = new URL('assets/ridgeline.mp3', document.currentScript.src)
 
 $('body').insertAdjacentHTML('afterbegin', `
 <svg class="definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -20,6 +21,7 @@ $('body').insertAdjacentHTML('afterbegin', `
   <symbol id="up" viewBox="0 0 24 24"><path d="M12 21V4m-7 7 7-7 7 7"/></symbol>
   <symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4h5v16H5zm9 0h5v16h-5z"/></symbol>
   <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3 21 12 6 21Z"/></symbol>
+  <symbol id="notes" viewBox="0 0 24 24"><path d="M8 17V5l12-2v12M8 9l12-2"/><g fill="currentColor"><ellipse cx="5" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/></g></symbol>
 </svg>`)
 
 $('header').insertAdjacentHTML('afterbegin', `
@@ -27,7 +29,18 @@ $('header').insertAdjacentHTML('afterbegin', `
   <canvas width="960" height="208"></canvas>
   <div class="smoke"><i></i><i></i><i></i><i></i></div>
 </div>
-<button id="motion" hidden><svg class="icon" aria-hidden="true"><use href="#pause"/></svg></button>`)
+<div class="scene-controls">
+  <audio id="soundtrack" src="${trackURL}" preload="none" loop></audio>
+  <div class="player">
+    <button id="music">
+      <svg class="icon" aria-hidden="true"><use href="#notes"/></svg>
+      <span class="levels" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="music-name"></span>
+    </button>
+    <input type="range" id="volume" min="0" max="100" value="45" hidden>
+  </div>
+  <button id="motion" hidden><svg class="icon" aria-hidden="true"><use href="#pause"/></svg></button>
+</div>`)
 
 $('nav').insertAdjacentHTML('beforeend', `
 <div class="utilities">
@@ -110,6 +123,11 @@ const copy = {
   nightMode: ['固定夜晚', 'Always dark'],
   pause: ['暂停背景动画', 'Pause background animation'],
   play: ['播放背景动画', 'Play background animation'],
+  music: ['音乐', 'Music'],
+  musicPlay: ['播放背景音乐', 'Play background music'],
+  musicPause: ['暂停背景音乐', 'Pause background music'],
+  musicRetry: ['重试播放', 'Retry music'],
+  volume: ['音乐音量', 'Music volume'],
   repo: ['在 GitHub 查看', 'View on GitHub'],
   docs: ['文档仓库', 'Documentation'],
   guide: ['产品指南', 'Product guides'],
@@ -174,6 +192,87 @@ function renderMotion() {
   $('#motion').hidden = false
   landscape.setPaused(paused)
 }
+
+const track = $('#soundtrack')
+const volume = $('#volume')
+let musicEnabled = false
+let musicError = false
+let leaving = false
+
+function renderMusic() {
+  const action = musicError ? 'musicRetry' : musicEnabled ? 'musicPause' : 'musicPlay'
+  label($('#music'), t(action))
+  $('#music').title += ' · Ridgeline'
+  $('.music-name').textContent = t(musicError ? 'musicRetry' : 'music')
+  $('.player').classList.toggle('playing', musicEnabled)
+  label(volume, t('volume'))
+  volume.hidden = !musicEnabled || !canAdjustVolume
+}
+
+// Some mobile browsers reserve volume control for the device buttons.
+try { track.volume = volume.valueAsNumber / 100 } catch {}
+const canAdjustVolume = track.volume === volume.valueAsNumber / 100
+volume.oninput = () => { track.volume = volume.valueAsNumber / 100 }
+
+function playbackFailed(error) {
+  // A pause while buffering cancels the pending play request.
+  if (error.name === 'AbortError') return
+  musicEnabled = false
+  musicError = error.name !== 'NotAllowedError'
+  renderMusic()
+}
+track.onerror = playbackFailed
+
+async function syncMusic() {
+  if (!musicEnabled || document.hidden || leaving) {
+    track.pause()
+    return
+  }
+  try {
+    await track.play()
+  } catch (error) {
+    playbackFailed(error)
+  }
+}
+
+$('#music').onclick = () => {
+  musicEnabled = !musicEnabled
+  if (musicError) track.load()
+  musicError = false
+  renderMusic()
+  syncMusic()
+}
+track.onpause = () => {
+  if (track.paused && !leaving && !document.hidden) {
+    musicEnabled = false
+    renderMusic()
+  }
+}
+document.addEventListener('visibilitychange', syncMusic)
+window.addEventListener('pagehide', () => {
+  leaving = true
+  try {
+    sessionStorage.setItem('samstack.music', JSON.stringify({
+      enabled: musicEnabled, time: track.currentTime, volume: volume.value,
+    }))
+  } catch {}
+  track.pause()
+})
+window.addEventListener('pageshow', () => {
+  leaving = false
+  // Full navigation between the project index and stack replaces the player.
+  try {
+    const saved = JSON.parse(sessionStorage.getItem('samstack.music'))
+    if (saved) {
+      musicEnabled = saved.enabled === true
+      volume.value = saved.volume
+      if (canAdjustVolume) track.volume = volume.valueAsNumber / 100
+      if (Number.isFinite(saved.time)) track.currentTime = saved.time
+    }
+  } catch {}
+  renderMusic()
+  syncMusic()
+})
 
 function repoLink(repo, text = repo) {
   return `<a href="${profile}/${repo}" ${external}>${text}${icon('external')}</a>`
@@ -283,6 +382,7 @@ function initPage(renderContent) {
     label($('#close-dialog'), t('close'))
     renderTheme()
     renderMotion()
+    renderMusic()
     renderContent()
     renderAbout()
   }
