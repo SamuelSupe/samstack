@@ -63,6 +63,8 @@
 #project .meta { margin: 16px 0; gap: 15px }
 #project .topics { margin-top: 15px }
 #project .primary { justify-content: center; width: 100%; margin-top: 24px; font-size: 15px }
+#project .website { margin-top: 10px; color: var(--ink); background: var(--paper); border: 1px solid var(--line) }
+#project .website:hover { background: var(--soft); color: var(--focus) }
 #project aside h3 { font-size: 15px; letter-spacing: 0; padding-top: 22px; border-top: 1px solid var(--line); margin-top: 24px }
 #project .related { margin-top: 14px; flex-direction: column; align-items: flex-start; gap: 14px; font-size: 14px }
 #project .related a { max-width: 100%; overflow-wrap: anywhere }

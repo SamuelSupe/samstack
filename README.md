@@ -16,6 +16,8 @@
 
 点击项目卡片或列表中的名称，即可进入独立阅读页。每页包含项目概览、系统架构、主路径示意图、三项技术特点和 GitHub 参考资料。图中聚焦一条典型路径，部署选项、并行分支和适用限制在正文中说明。FlowPorts 依据公开指南展示交付流程。
 
+有独立官网或官方文档站的项目，可通过卡片、列表中的地球图标或详情页的「访问官网」按钮在新标签页打开。官网提供中英文入口时，链接会跟随 samstack 当前语言。GitHub 图标始终指向项目仓库。
+
 在页尾可切换到相邻项目。点击「返回项目集」可回到当前浏览会话中的筛选结果。可直接分享原有的 `#project/<仓库名>` 链接，仓库名保留大小写，例如 [RustFlux 中文页](https://samuelsupe.github.io/samstack/?lang=zh#project/RustFlux) 和 [RustFlux 英文页](https://samuelsupe.github.io/samstack/?lang=en#project/RustFlux)。
 
 首次访问时，昼夜主题和页顶动画跟随访问者设备的当地时间。06:00 起显示白天，18:00 起显示夜晚，无需定位权限。页面保持打开时会自动切换，从后台返回时会重新检查时间。
@@ -49,6 +51,7 @@ orb -m ubuntu python3 -m http.server 4317 --bind 0.0.0.0
 数据来自 [公开仓库](https://github.com/SamuelSupe?tab=repositories) 及各项目 README，快照日期为 2026-12-18。除本站仓库外，31 个仓库中有 26 个独立项目按用途归类，首页前六个对应 GitHub 置顶。GraphLake 文档、git-rg 的 Homebrew 和 Scoop 仓库随主项目列出。featbit 是 Fork，sudoman 仅含许可证，两者在「关于」中链接。项目描述概括公开文档中的能力，实际可用版本请查看各仓库发布说明。
 
 - 在 [projects.js](./projects.js) 修改项目顺序、语言、星标、关键词和双语介绍。每种语言的第一段用于卡片，第二段在详情中补充场景或限制。
+- 可选字段 `website` 填写已核实的官网或官方文档站网址。双语地址按 `[中文网址, 英文网址]` 填写，共用入口填写一个网址。仅有仓库 README 或软件包索引的项目省略此字段。
 - 在 [guides.js](./guides.js) 中按仓库名维护详情正文。`ref` 是仓库主分支上的补充资料路径，有双语资料时按中文、英文顺序填写两个路径。`nodes` 依次记录图标序号、中文名称、英文名称和技术标注。中英文各自维护 `architecture` 和 `features`。详情布局及移动端纵向图见 [project.css](./project.css)。
 - 在 [stack/stack.js](./stack/stack.js) 中按仓库名维护项目所在层和双语短说明。[stack/model.js](./stack/model.js) 将各层的三维坐标投影为 SVG，使用与层链接相同的 ID。[stack/stack.css](./stack/stack.css) 控制模型、标注与项目区的联动。
 - [site.js](./site.js) 管理分类、项目详情和关联仓库。[preferences.js](./preferences.js) 在显示页面前读取主题和语言，[shell.js](./shell.js) 管理共用的导航控件、文案、页脚和「关于」。更新收录范围或数据日期时，同步修改「关于」、页脚与本文档中的说明。

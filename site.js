@@ -22,13 +22,25 @@ function metadata(project) {
   </div>`
 }
 
+function websiteLink({ website, name }, compact = false) {
+  if (!website) return ''
+  const href = Array.isArray(website) ? local(website) : website
+  const text = local(['访问官网', 'Visit website'])
+  const label = name + ' · ' + text
+  if (compact) {
+    return `<a class="go website" href="${href}" ${external} aria-label="${label}" title="${label}">${icon('globe')}</a>`
+  }
+  return `<a class="primary website" href="${href}" ${external}>${icon('globe')}${text}${icon('external')}</a>`
+}
+
 function card(project) {
   const { name, repo, icon: id } = project
   return `<article>
     <div class="card-title">${sprite(id)}
       <h3><a href="#project/${repo}">${name}</a></h3>
     </div>
-    <a class="go" href="${profile}/${repo}" ${external} aria-label="${name} · GitHub" title="${name} · GitHub">${icon('external')}</a>
+    ${websiteLink(project, true)}
+    <a class="go" href="${profile}/${repo}" ${external} aria-label="${name} · GitHub" title="${name} · GitHub">${icon('github')}</a>
     <p>${project[lang][0]}</p>
     ${metadata(project)}
   </article>`
@@ -138,6 +150,7 @@ function projectDetail(p) {
       <p>${p[lang][1]}</p>
       <div class="topics">${p.tags.split(' · ').map(tag => `<span>${tag}</span>`).join('')}</div>
       <a class="primary" href="${profile}/${p.repo}" ${external}>${icon('github')}${t('repo')}${icon('external')}</a>
+      ${websiteLink(p)}
       <h3>${t('reference')}</h3>
       <div class="related">
         ${repoLink(p.repo + '/blob/main/README.md', 'README.md')}

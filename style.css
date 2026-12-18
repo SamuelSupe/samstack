@@ -197,13 +197,15 @@ article {
   box-shadow: 0 2px 3px #23344b03; transition: border-color .2s, box-shadow .2s, transform .2s;
 }
 .card-title { display: flex; align-items: center; gap: 15px; max-width: 100% }
-article .card-title { padding-right: 20px }
+article .card-title { padding-right: 32px }
+article:has(.website) .card-title { padding-right: 70px }
 .pixel { background: url(assets/sprites.png) var(--x) var(--y) / 600% 500% no-repeat; width: 48px; height: 48px; flex: none; image-rendering: pixelated }
 h3 { font-size: 22px; font-weight: 670; letter-spacing: -.55px; overflow-wrap: anywhere }
 h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 15px }
 h3 a:focus-visible { outline: none }
 h3 a:focus-visible::after { outline: 3px solid var(--focus) }
 .go { position: absolute; display: grid; place-items: center; right: 14px; top: 16px; width: 38px; height: 38px; border-radius: 8px; color: var(--subtle) }
+.go.website { margin-right: 38px; color: var(--focus) }
 .go .icon { width: 18px; height: 18px; stroke-width: 2 }
 .go:hover { color: var(--ink); background: var(--soft) }
 article p, #detail p { font-size: 15px; color: var(--muted); line-height: 1.72; overflow-wrap: anywhere; text-wrap: pretty }
@@ -223,7 +225,10 @@ article p { margin: 16px 0 24px }
   article:hover { border-color: #93abc0; box-shadow: 0 8px 24px #1523380c; transform: translateY(-3px) }
 }
 #results.rows { grid-template-columns: 1fr; gap: 10px }
-.rows article { display: grid; grid-template-columns: 25% 1fr 23%; align-items: center; gap: 18px; padding: 18px 68px 18px 22px }
+.rows article { display: grid; grid-template-columns: 25% 1fr 23%; align-items: center; gap: 18px; padding: 18px 104px 18px 22px }
+@media (min-width: 721px) {
+  .rows article .card-title { padding-right: 0 }
+}
 .rows .pixel { width: 40px; height: 40px }
 .rows h3 { font-size: 19px }
 .rows .go { top: 50%; transform: translateY(-50%) }
@@ -291,7 +296,6 @@ dialog::backdrop { background: #101e3375; backdrop-filter: blur(4px) }
   .intro p { max-width: 385px; font-size: 16px }
   :lang(en) .intro p { max-width: 355px; margin: 15px 0 16px }
   .rows article { grid-template-columns: 220px 1fr; gap: 6px 12px }
-  .rows .card-title { padding: 0 }
   .rows p { grid-column: 2; grid-row: 1 / 3 }
   .rows .meta { gap: 12px }
   .rows .tag { margin-left: 0 }

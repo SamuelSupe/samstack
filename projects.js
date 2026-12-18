@@ -3,6 +3,7 @@
 const projects = [
   {
     repo: 'rgnix', name: 'rgnix', category: 'cloud', icon: 0,
+    website: ['https://samuelsupe.github.io/rgnix/zh/', 'https://samuelsupe.github.io/rgnix/'],
     lang: 'Rust', stars: 10, tags: 'Kubernetes · Wasm',
     zh: ["可编程的 Kubernetes 网关与 HTTP 反向代理，支持 Wasm 路由与渐进式发布。",
          "可以把它放在集群入口，按请求内容选择后端，再逐步放大新版本的流量。也可以脱离 Kubernetes，独立运行一个 HTTP 反向代理。"],
@@ -11,6 +12,7 @@ const projects = [
   },
   {
     repo: 'graphlake', name: 'GraphLake', category: 'db', icon: 1,
+    website: ['https://graphlake-docs.pages.dev/zh/', 'https://graphlake-docs.pages.dev/'],
     lang: 'Rust', stars: 2, tags: 'Cypher · SQL · Gremlin',
     zh: ["直接在数据库和湖仓表上做只读图分析，用 Cypher、SQL 或 Gremlin 探索数据关系。",
          "例如，把账户表映射为节点，把转账记录映射为边，就能在浏览器里沿着资金流向逐个查看账户。既可嵌入 Rust 应用，也可部署成独立服务或分布式集群。"],
@@ -27,6 +29,7 @@ const projects = [
   },
   {
     repo: 'zabbix-proxy', name: 'zabbix-proxy', category: 'observe', icon: 3,
+    website: ['https://samuelsupe.github.io/zabbix-proxy/zh-cn/', 'https://samuelsupe.github.io/zabbix-proxy/'],
     lang: 'Go', stars: 1, tags: 'Zabbix · SNMP · Prometheus',
     zh: ["沿用现有的 Zabbix Agent、SNMP 设备与模板，将采集结果发送到观测云或 Prometheus。",
          "独立网关负责采集、预处理、自动发现和触发器计算，无需运行 PHP 前端。指标、日志、事件和对象可以发往 DataWay，数值样本还可写入 Prometheus。"],
@@ -35,6 +38,7 @@ const projects = [
   },
   {
     repo: 'rsandbox', name: 'rsandbox', category: 'ai', icon: 4,
+    website: ['https://samuelsupe.github.io/rsandbox/index.zh-CN.html', 'https://samuelsupe.github.io/rsandbox/'],
     lang: 'Rust', stars: 0, tags: 'Linux · MCP',
     zh: ["为 AI 智能体提供无需 root 权限的 Linux 沙箱，隔离命令执行、文件和工作环境。",
          "在单机上可以直接使用命令行创建环境、运行任务并保留快照。需要管理多个沙箱时，可通过控制台、REST API 或 MCP 统一调度。"],
@@ -59,6 +63,7 @@ const projects = [
   },
   {
     repo: 'graphdb', name: 'GGraphDB', category: 'db', icon: 7,
+    website: 'https://samuelsupe.github.io/graphdb/',
     lang: 'Go', stars: 6, tags: 'GraphQL · Raft',
     zh: ["多租户属性图数据库，存储实体及其关系，支持图查询、租户分片和 Raft 复制。",
          "适合需要持续写入和维护关系数据的应用。可从单进程、本地磁盘起步，在管理控制台中维护图数据，再按可用性和容量需求增加副本或分片。"],
@@ -67,6 +72,7 @@ const projects = [
   },
   {
     repo: 'mcphub', name: 'MCPHub', category: 'ai', icon: 8,
+    website: ['https://samuelsupe.github.io/mcphub/', 'https://samuelsupe.github.io/mcphub/en/'],
     lang: 'Go', stars: 9, tags: 'MCP · HTTP',
     zh: ["将多个 MCP 服务和 HTTP API 汇集到一个入口，集中管理工具、用户权限与写入审批。",
          "管理员配置服务、凭据和工具发布策略。用户安装 MCPBridge 后通过浏览器登录，逐一确认哪些智能体可以使用这些工具。"],
@@ -115,6 +121,7 @@ const projects = [
   },
   {
     repo: 'rustqueue', name: 'RustQueue', category: 'stream', icon: 14,
+    website: 'https://samuelsupe.github.io/rustqueue/',
     lang: 'Rust', stars: 6, tags: 'NSQ · Kubernetes',
     zh: ["为 Kubernetes 设计的持久消息队列，兼容 NSQ V2 协议，每个 Broker 独立存储数据。",
          "面向可信内网。每个 Broker 独占一个持久卷，调度、滚动更新和服务发现交给 Kubernetes，适合沿用已有的 NSQ 客户端。"],
@@ -171,6 +178,7 @@ const projects = [
   },
   {
     repo: 'flowport', name: 'FlowPorts', category: 'observe', icon: 21,
+    website: ['https://flowport.pages.dev/', 'https://flowport.pages.dev/en/'],
     lang: null, stars: 1, tags: 'Pipeline · Kafka · OTLP',
     zh: ["采集日志、指标、链路和事件，在处理管道中转换数据，再分发到不同的目标系统。",
          "按数据源、处理管道和目的地组织采集任务。这个公开仓库提供产品指南、操作示例与 Linux 安装包入口。"],
@@ -195,6 +203,7 @@ const projects = [
   },
   {
     repo: 'rutomq', name: 'rutomq', category: 'stream', icon: 24,
+    website: 'https://samuelsupe.github.io/rutomq/',
     lang: 'Rust', stars: 9, tags: 'Kafka · PostgreSQL · S3',
     zh: ["兼容 Kafka 协议的消息队列，将消息与有序元数据分别保存在对象存储和 PostgreSQL。",
          "处理请求的 Agent 无需本地预写日志或持久卷，可独立于数据存储部署。项目处于公开预览阶段，协议支持范围见仓库说明。"],
