@@ -7,14 +7,19 @@
   <meta name="description" content="浏览 SamuelSupe 的 GitHub 项目，探索 Rust 和 Go 构建的数据库、云原生服务、AI 工具、可观测性与流处理系统。">
   <link rel="icon" href="assets/stack.png">
   <script>
+    const linkLanguage = new URLSearchParams(location.search).get('lang')
+    let preferredLanguage
     try {
       if (localStorage.getItem('samstack.theme') === 'night') document.documentElement.dataset.theme = 'night'
-      if (localStorage.getItem('samstack.lang') === 'en') document.documentElement.lang = 'en'
+      preferredLanguage = localStorage.getItem('samstack.lang')
     } catch {}
+    const initialLanguage = ['zh', 'en'].includes(linkLanguage) ? linkLanguage : preferredLanguage
+    if (initialLanguage === 'en') document.documentElement.lang = 'en'
   </script>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
   <script defer src="projects.js"></script>
-  <script defer src="site.js"></script>
+  <script defer src="landscape.js"></script>
+  <script defer src="site.js?v=2"></script>
 </head>
 <body>
   <svg class="definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -29,11 +34,15 @@
     <symbol id="star" viewBox="0 0 24 24"><path d="m12 2 3.03 6.37 6.97.95-5.1 4.93L18.16 21 12 17.74 5.84 21l1.26-6.75L2 9.32l6.97-.95Z"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
     <symbol id="up" viewBox="0 0 24 24"><path d="M12 21V4m-7 7 7-7 7 7"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4h5v16H5zm9 0h5v16h-5z"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3 21 12 6 21Z"/></symbol>
   </svg>
   <header id="top">
     <div class="landscape" aria-hidden="true">
+      <canvas width="960" height="208"></canvas>
       <div class="smoke"><i></i><i></i><i></i><i></i></div>
     </div>
+    <button id="motion" hidden><svg class="icon" aria-hidden="true"><use href="#pause"/></svg></button>
     <div class="wrap">
       <nav>
         <a href="#top" class="brand"><img src="assets/stack.png" alt="" width="36" height="36">samstack</a>
@@ -42,7 +51,12 @@
           <a href="#about" data-label="about">关于</a>
         </div>
         <div class="utilities">
-          <button id="locale"><svg class="icon"><use href="#globe"/></svg><span>EN</span></button>
+          <div class="locale" role="group">
+            <svg class="icon" aria-hidden="true"><use href="#globe"/></svg>
+            <button data-lang="zh" lang="zh-CN" aria-label="简体中文">中文</button>
+            <span aria-hidden="true">/</span>
+            <button data-lang="en" lang="en" aria-label="English">EN</button>
+          </div>
           <button id="theme" aria-label="切换至夜间模式"><svg class="icon"><use href="#moon"/></svg></button>
         </div>
       </nav>
@@ -79,7 +93,10 @@
       <h3 data-label="empty">没有找到匹配的项目</h3>
       <button id="reset" data-label="reset">查看全部项目</button>
     </div>
-    <noscript>请启用 JavaScript 查看项目，或直接访问 <a href="https://github.com/SamuelSupe?tab=repositories">GitHub 仓库列表</a>。</noscript>
+    <noscript>
+      <p lang="zh-CN">请启用 JavaScript 查看项目，或直接访问 <a href="https://github.com/SamuelSupe?tab=repositories">GitHub 仓库列表</a>。</p>
+      <p lang="en">Enable JavaScript to browse projects or <a href="https://github.com/SamuelSupe?tab=repositories">view the repositories on GitHub</a>.</p>
+    </noscript>
   </main>
   <footer class="wrap">
     <a href="https://github.com/SamuelSupe?tab=repositories" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#github"/></svg>SamuelSupe</a>
@@ -87,7 +104,9 @@
     <a href="#top"><span data-label="top">回到顶部</span><svg class="icon"><use href="#up"/></svg></a>
   </footer>
   <dialog aria-labelledby="detail-title">
-    <button id="close-dialog" autofocus><svg class="icon"><use href="#close"/></svg></button>
+    <div class="dialog-actions">
+      <button id="close-dialog" autofocus><svg class="icon"><use href="#close"/></svg></button>
+    </div>
     <div id="detail"></div>
   </dialog>
 </body>

@@ -2,6 +2,10 @@ const $ = selector => document.querySelector(selector)
 const root = document.documentElement
 const query = $('#query')
 const dialog = $('dialog')
+const landscape = window.createLandscape?.($('.landscape'))
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
+let paused = reduceMotion.matches
+try { paused ||= localStorage.getItem('samstack.paused') === 'true' } catch {}
 const profile = 'https://github.com/SamuelSupe'
 const external = 'target="_blank" rel="noopener noreferrer"'
 const icon = name => `<svg class="icon" aria-hidden="true"><use href="#${name}"/></svg>`
@@ -17,6 +21,11 @@ const categories = {
   dev: ['开发工具', 'Dev tools'],
 }
 const copy = {
+  language: ['选择语言', 'Choose language'],
+  description: [
+    '浏览 SamuelSupe 的 GitHub 项目，探索 Rust 和 Go 构建的数据库、云原生服务、AI 工具、可观测性与流处理系统。',
+    'Explore SamuelSupe’s GitHub projects in databases, cloud infrastructure, AI tools, observability and stream processing, built with Rust and Go.',
+  ],
   projects: ['项目集', 'Projects'],
   about: ['关于', 'About'],
   lead: ['用 Rust 和 Go 构建数据库、', 'Databases, cloud services and AI tools '],
@@ -33,6 +42,8 @@ const copy = {
   close: ['关闭', 'Close'],
   day: ['切换到日间模式', 'Use light theme'],
   night: ['切换到夜间模式', 'Use dark theme'],
+  pause: ['暂停背景动画', 'Pause background animation'],
+  play: ['播放背景动画', 'Play background animation'],
   repo: ['在 GitHub 查看', 'View on GitHub'],
   docs: ['文档仓库', 'Documentation'],
   guide: ['产品指南', 'Product guides'],
@@ -57,12 +68,24 @@ function renderTheme() {
   const night = root.dataset.theme === 'night'
   label($('#theme'), t(night ? 'day' : 'night'))
   $('#theme use').setAttribute('href', night ? '#sun' : '#moon')
+  landscape?.setTheme(night)
+}
+
+function renderMotion() {
+  if (!landscape) return
+  const action = paused ? 'play' : 'pause'
+  label($('#motion'), t(action))
+  $('#motion use').setAttribute('href', '#' + action)
+  $('#motion').hidden = false
+  landscape.setPaused(paused)
 }
 
 function metadata(project) {
+  const stars = project.stars
+  const starLabel = local([`GitHub 星标数 ${stars}`, `${stars} GitHub ${stars === 1 ? 'star' : 'stars'}`])
   return `<div class="meta">
     <span><i class="dot ${project.lang || 'docs'}"></i>${project.lang || t('guide')}</span>
-    <span aria-label="${project.stars} GitHub stars">${icon('star')}${project.stars}</span>
+    <span aria-label="${starLabel}">${icon('star')}${stars}</span>
     <span class="tag">${cat(project.category)}</span>
   </div>`
 }
@@ -93,7 +116,8 @@ function renderResults() {
   $('#empty').hidden = matches.length > 0
   $('#clear').hidden = !query.value
   $('kbd').hidden = !!query.value
-  $('#status').textContent = lang === 'zh' ? `共 ${matches.length} 个项目` : `${matches.length} results`
+  const count = matches.length
+  $('#status').textContent = local([`共 ${count} 个项目`, `${count} ${count === 1 ? 'result' : 'results'}`])
   for (const item of $('#categories').children) {
     item.setAttribute('aria-pressed', item.dataset.category === category)
   }
@@ -102,9 +126,12 @@ function renderResults() {
 function renderLanguage() {
   root.lang = lang === 'en' ? 'en' : 'zh-CN'
   document.title = local(['samstack · SamuelSupe 的项目集', 'samstack · Projects by SamuelSupe'])
+  $('meta[name="description"]').content = t('description')
   document.querySelectorAll('[data-label]').forEach(el => { el.textContent = t(el.dataset.label) })
-  $('#locale span').textContent = local(['EN', '中文'])
-  label($('#locale'), local(['English', '简体中文']))
+  document.querySelectorAll('.locale').forEach(el => el.setAttribute('aria-label', t('language')))
+  document.querySelectorAll('[data-lang]').forEach(button => {
+    button.setAttribute('aria-pressed', button.dataset.lang === lang)
+  })
   for (const key of ['clear', 'cards', 'rows']) label($('#' + key), t(key))
   label($('#close-dialog'), t('close'))
   query.placeholder = t('search')
@@ -114,18 +141,42 @@ function renderLanguage() {
     `<button data-category="${key}">${cat(key)}${key === 'all' ? `<span>${projects.length}</span>` : ''}</button>`
   ).join('')
   renderTheme()
+  renderMotion()
   renderResults()
 }
 
-$('#locale').onclick = () => {
-  lang = lang === 'en' ? 'zh' : 'en'
-  savePreference('lang', lang)
-  renderLanguage()
+function updateLanguageURL() {
+  const url = new URL(location.href)
+  if (url.protocol === 'file:' || url.searchParams.get('lang') === lang) return
+  url.searchParams.set('lang', lang)
+  history.replaceState(history.state, '', url)
 }
+
+$('.dialog-actions').prepend($('.locale').cloneNode(true))
+document.querySelectorAll('[data-lang]').forEach(button => {
+  button.onclick = () => {
+    lang = button.dataset.lang
+    savePreference('lang', lang)
+    updateLanguageURL()
+    renderLanguage()
+    if (dialog.open) showRoute()
+  }
+})
 $('#theme').onclick = () => {
   root.dataset.theme = root.dataset.theme === 'night' ? 'day' : 'night'
   savePreference('theme', root.dataset.theme)
   renderTheme()
+}
+$('#motion').onclick = () => {
+  paused = !paused
+  savePreference('paused', paused)
+  renderMotion()
+}
+reduceMotion.onchange = event => {
+  if (event.matches) {
+    paused = true
+    renderMotion()
+  }
 }
 $('#categories').onclick = event => {
   const button = event.target.closest('button')
@@ -203,7 +254,7 @@ function showRoute() {
     return
   }
   $('#detail').innerHTML = p ? projectDetail(p) : aboutDetail()
-  dialog.showModal()
+  if (!dialog.open) dialog.showModal()
   dialog.scrollTop = 0
 }
 
@@ -231,6 +282,11 @@ dialog.onclick = event => {
   if (event.clientX < rect.left || event.clientX > rect.right ||
       event.clientY < rect.top || event.clientY > rect.bottom) dismiss()
 }
-window.addEventListener('hashchange', showRoute)
+window.addEventListener('popstate', () => {
+  // Switching language changes the query, so Back may not emit hashchange.
+  updateLanguageURL()
+  showRoute()
+})
 renderLanguage()
+if (lang === 'en') updateLanguageURL()
 showRoute()

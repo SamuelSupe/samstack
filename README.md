@@ -1,8 +1,12 @@
 # samstack
 
-[访问网站](https://samuelsupe.github.io/samstack/) · [浏览示例项目](https://samuelsupe.github.io/samstack/#project/graphlake)
+[中文](https://samuelsupe.github.io/samstack/?lang=zh) · [English](https://samuelsupe.github.io/samstack/?lang=en) · [浏览示例项目](https://samuelsupe.github.io/samstack/?lang=zh#project/graphlake)
 
 [SamuelSupe](https://github.com/SamuelSupe) 的中英文 GitHub 项目集。站点由静态 HTML、CSS、JavaScript 和本地像素画组成，无需构建、服务端接口或 GitHub 令牌。
+
+首页、项目详情和「关于」均可切换中文和英文。分享链接中的 `?lang=en` 或 `?lang=zh` 优先于浏览器内保存的偏好。没有指定语言时使用上次手动选择的语言，首次访问默认中文。
+
+页顶的昼夜动画可以暂停，暂停偏好会保存在本机。系统开启“减少动态效果”时默认静止。滚动离开页顶或隐藏标签页后，场景停止更新。
 
 ## 预览与发布
 
@@ -14,7 +18,7 @@ GitHub Pages 从 `main` 分支根目录发布。推送更新后，可在 [Action
 orb -m ubuntu python3 -m http.server 4317 --bind 0.0.0.0
 ```
 
-部署到静态托管服务时，复制 `index.html`、`style.css`、`site.js`、`projects.js` 和 `assets/`。详情链接使用 `#project/graphlake` 这样的片段，根目录和子目录都可使用。
+部署到静态托管服务时，复制 `index.html`、`style.css`、`site.js`、`landscape.js`、`projects.js` 和 `assets/`。详情链接使用 `#project/graphlake` 这样的片段，根目录和子目录都可使用。
 
 ## 收录与维护
 
@@ -24,3 +28,4 @@ orb -m ubuntu python3 -m http.server 4317 --bind 0.0.0.0
 - [site.js](./site.js) 管理分类、界面文案和关联仓库。更新收录范围或数据日期时，同步修改「关于」、页脚与本文档中的说明。
 - 输入 `/` 聚焦搜索，多个关键词以空格分隔。输入完整的语言名（例如 `Go`）按主语言匹配。其他词在项目名称、仓库名、分类、技术关键词和中英文说明里检索。
 - [assets/sprites.png](./assets/sprites.png) 是 6 列、5 行的像素图集。项目的 `icon` 从左上角的 0 开始，逐行编号，每格 24 × 24 像素。
+- [landscape.js](./landscape.js) 读取 `assets/day.png` 和 `assets/night.png`。每张图从上到下有四层，每层 960 × 208 像素，依次为天空与湖水、积云、高云、山林与小屋。

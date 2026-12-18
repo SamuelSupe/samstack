@@ -8,7 +8,7 @@
   --soft: #f0f4f8;
   --active: #19293e;
   --on-active: #fff;
-  --scene: url(assets/day.png);
+  --scene: url(assets/day.png?v=2);
   --sky: #8ad1fc;
   --header: #13273c;
   --shadow: #f5faff;
@@ -30,7 +30,7 @@
   --soft: #21344e;
   --active: #cee9ff;
   --on-active: #13253e;
-  --scene: url(assets/night.png);
+  --scene: url(assets/night.png?v=2);
   --sky: #162246;
   --header: #f5fbff;
   --shadow: #122541;
@@ -56,9 +56,22 @@ a, button, input { -webkit-tap-highlight-color: transparent }
 header { position: relative; isolation: isolate; height: var(--height); overflow: hidden; background-color: var(--sky); color: var(--header) }
 .landscape {
   position: absolute; z-index: -1; bottom: 0; left: 50%; transform: translateX(-50%);
-  height: 100%; aspect-ratio: 960/208; background: var(--scene) center / 100% 100% no-repeat;
+  height: 100%; aspect-ratio: 960/208;
+  /* Stack the four strips as a still frame before the canvas starts. */
+  background-image: var(--scene), var(--scene), var(--scene), var(--scene);
+  background-size: 100% 400%; background-repeat: no-repeat;
+  background-position: center bottom, center 66.6667%, center 33.3333%, center top;
   image-rendering: pixelated;
 }
+.landscape canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100% }
+#motion {
+  position: absolute; display: grid; place-items: center; right: 20px; bottom: 17px;
+  width: 34px; height: 34px; color: white; border: 1px solid #fff6;
+  border-radius: 50%; background: #1020399c;
+}
+#motion:hover { background: #102039da }
+#motion .icon { width: 16px; height: 16px }
+.landscape:not(.running) .smoke i { animation-play-state: paused }
 [data-theme="night"] header::before {
   content: ""; position: absolute; z-index: -1; height: calc(var(--height) * .558);
   aspect-ratio: 152 / 116; top: calc(var(--height) * -.114); left: calc(50% - var(--height) * .433);
@@ -88,10 +101,15 @@ nav { height: clamp(76px, 6vw, 90px); gap: 32px; font-size: 15px; font-weight: 6
 .utilities { gap: 21px; position: relative; padding-left: 30px }
 .utilities::before { content: ""; position: absolute; left: 0; top: 25%; height: 50%; width: 1px; background: currentColor; opacity: .25 }
 .utilities button { gap: 7px; min-height: 40px; justify-content: center; font-size: 14px; font-weight: 600 }
-#locale .icon { width: 18px; height: 18px }
+.locale { display: flex; align-items: center; white-space: nowrap; line-height: 1; font-size: 14px }
+.locale .icon { width: 18px; height: 18px; margin-right: 4px }
+.locale span { opacity: .38 }
+.locale button { min-height: 38px; padding-inline: 6px; opacity: .7; font-weight: 500 }
+.locale button[aria-pressed="true"] { opacity: 1; font-weight: 750; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px }
+.locale button:hover { opacity: 1 }
 #theme { width: 32px; margin-right: -5px }
 #theme .icon { width: 22px; height: 22px; stroke-width: 2 }
-.navlinks a:hover, .utilities button:hover { opacity: .62 }
+.navlinks a:hover, #theme:hover { opacity: .62 }
 .intro { position: absolute; top: 29.8% }
 h1 { width: clamp(380px, 33.8vw, 500px); line-height: 0 }
 .title-art { width: 100%; height: auto; filter: drop-shadow(0 4px 0 var(--shadow)) }
@@ -189,9 +207,11 @@ footer .icon { width: 18px; height: 18px }
 body:has(dialog[open]) { overflow: hidden }
 dialog { color: var(--ink); width: min(530px, 92vw); max-height: 86dvh; border: 1px solid var(--line); background: var(--paper); padding: 34px; border-radius: 20px; box-shadow: 0 18px 70px #0e1f3d2b }
 dialog::backdrop { background: #101e3375; backdrop-filter: blur(4px) }
-#close-dialog { position: absolute; top: 16px; right: 16px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--muted) }
+.dialog-actions { display: flex; align-items: center; gap: 12px; position: absolute; top: 24px; right: 20px }
+.dialog-actions .locale .icon { display: none }
+#close-dialog { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--muted) }
 #close-dialog:hover { background: var(--soft) }
-#detail .card-title { padding-right: 28px }
+#detail .card-title { padding-right: 125px }
 #detail h2 { font-size: 26px; letter-spacing: -.6px; overflow-wrap: anywhere }
 #detail .pixel { width: 60px; height: 60px }
 #detail p { margin-top: 16px }
@@ -270,6 +290,7 @@ dialog::backdrop { background: #101e3375; backdrop-filter: blur(4px) }
   .title-art { filter: drop-shadow(0 3px 0 var(--shadow)) }
   .intro p, :lang(en) .intro p { max-width: 92%; font-size: 15px; margin: 16px 0; letter-spacing: 0 }
   .landscape { height: 288px; left: calc(100% - 360px) }
+  #motion { bottom: 12px; right: 12px }
   [data-theme="night"] header::before { height: 174px; left: auto; right: 6%; top: 55px }
   .intro .primary { height: 40px; font-size: 14px; border-radius: 8px; gap: 8px }
   .intro .primary .icon:first-child { width: 18px; height: 18px }
@@ -297,7 +318,12 @@ dialog::backdrop { background: #101e3375; backdrop-filter: blur(4px) }
 }
 @media (max-width: 540px) {
   :root { --height: 444px }
-  #locale .icon { display: none }
+  .locale .icon { display: none }
+  .dialog-actions { position: static; justify-content: space-between; margin: -12px -6px 12px }
+  #detail .card-title { padding-right: 0 }
+  .navlinks, .utilities { gap: 9px }
+  nav { gap: 12px }
+  .locale button { padding-inline: 4px }
   .landscape { height: 239px; left: calc(100% - 273px) }
   [data-theme="night"] header::before { height: 136px; right: calc(10vw - 47px); top: 43px }
   .intro p, :lang(en) .intro p { max-width: 284px; line-height: 1.52 }
@@ -306,12 +332,16 @@ dialog::backdrop { background: #101e3375; backdrop-filter: blur(4px) }
   :lang(en) #categories { display: flex; flex-wrap: wrap; gap: 3px }
   :lang(en) #categories button { padding: 0 8px }
 }
+@media (max-width: 420px) {
+  .brand { font-size: 19px; gap: 4px }
+  .brand img { width: 27px; height: 27px }
+  nav { gap: 9px; font-size: 13px }
+  .utilities { gap: 6px }
+}
 @media (max-width: 375px) {
   nav { gap: 12px }
   .navlinks, .utilities { gap: 10px }
   .wrap, .intro { width: calc(100% - 32px) }
-  .brand { font-size: 19px; gap: 4px }
-  .brand img { width: 27px; height: 27px }
   .navlinks a:first-child { display: none }
   .intro p, :lang(en) .intro p { font-size: 14px }
   #categories button { padding: 0 2px }
