@@ -1,6 +1,5 @@
 const $ = selector => document.querySelector(selector)
 const root = document.documentElement
-const trackURL = new URL('assets/ridgeline.mp3', document.currentScript.src)
 
 $('body').insertAdjacentHTML('afterbegin', `
 <svg class="definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -30,7 +29,6 @@ $('header').insertAdjacentHTML('afterbegin', `
   <div class="smoke"><i></i><i></i><i></i><i></i></div>
 </div>
 <div class="scene-controls">
-  <audio id="soundtrack" src="${trackURL}" preload="none" loop></audio>
   <div class="player">
     <button id="music">
       <svg class="icon" aria-hidden="true"><use href="#notes"/></svg>
@@ -123,7 +121,7 @@ const copy = {
   nightMode: ['固定夜晚', 'Always dark'],
   pause: ['暂停背景动画', 'Pause background animation'],
   play: ['播放背景动画', 'Play background animation'],
-  music: ['音乐', 'Music'],
+  music: ['播放音乐', 'Play music'],
   musicPlay: ['播放背景音乐', 'Play background music'],
   musicPause: ['暂停背景音乐', 'Pause background music'],
   musicRetry: ['重试播放', 'Retry music'],
@@ -166,6 +164,7 @@ function renderTheme() {
     button.setAttribute('aria-pressed', button.dataset.mode === themeMode)
   }
   landscape?.setTheme(night)
+  music?.setTheme(theme)
   // Recheck at minute boundaries so clock and time-zone changes take effect too.
   if (themeMode === 'auto' && !document.hidden) {
     themeTimer = setTimeout(renderTheme, 60_000 - now.getTime() % 60_000)
@@ -193,86 +192,14 @@ function renderMotion() {
   landscape.setPaused(paused)
 }
 
-const track = $('#soundtrack')
-const volume = $('#volume')
-let musicEnabled = false
-let musicError = false
-let leaving = false
-
-function renderMusic() {
-  const action = musicError ? 'musicRetry' : musicEnabled ? 'musicPause' : 'musicPlay'
+const music = window.createMusicPlayer?.($('.player'), (state, title) => {
+  const action = state === 'error' ? 'musicRetry' : state === 'playing' ? 'musicPause' : 'musicPlay'
   label($('#music'), t(action))
-  $('#music').title += ' · Ridgeline'
-  $('.music-name').textContent = t(musicError ? 'musicRetry' : 'music')
-  $('.player').classList.toggle('playing', musicEnabled)
-  label(volume, t('volume'))
-  volume.hidden = !musicEnabled || !canAdjustVolume
-}
-
-// Some mobile browsers reserve volume control for the device buttons.
-try { track.volume = volume.valueAsNumber / 100 } catch {}
-const canAdjustVolume = track.volume === volume.valueAsNumber / 100
-volume.oninput = () => { track.volume = volume.valueAsNumber / 100 }
-
-function playbackFailed(error) {
-  // A pause while buffering cancels the pending play request.
-  if (error.name === 'AbortError') return
-  musicEnabled = false
-  musicError = error.name !== 'NotAllowedError'
-  renderMusic()
-}
-track.onerror = playbackFailed
-
-async function syncMusic() {
-  if (!musicEnabled || document.hidden || leaving) {
-    track.pause()
-    return
-  }
-  try {
-    await track.play()
-  } catch (error) {
-    playbackFailed(error)
-  }
-}
-
-$('#music').onclick = () => {
-  musicEnabled = !musicEnabled
-  if (musicError) track.load()
-  musicError = false
-  renderMusic()
-  syncMusic()
-}
-track.onpause = () => {
-  if (track.paused && !leaving && !document.hidden) {
-    musicEnabled = false
-    renderMusic()
-  }
-}
-document.addEventListener('visibilitychange', syncMusic)
-window.addEventListener('pagehide', () => {
-  leaving = true
-  try {
-    sessionStorage.setItem('samstack.music', JSON.stringify({
-      enabled: musicEnabled, time: track.currentTime, volume: volume.value,
-    }))
-  } catch {}
-  track.pause()
+  $('#music').title += ' · ' + title
+  $('.music-name').textContent = state === 'playing' ? title : t(state === 'error' ? 'musicRetry' : 'music')
+  label($('#volume'), t('volume'))
 })
-window.addEventListener('pageshow', () => {
-  leaving = false
-  // Full navigation between the project index and stack replaces the player.
-  try {
-    const saved = JSON.parse(sessionStorage.getItem('samstack.music'))
-    if (saved) {
-      musicEnabled = saved.enabled === true
-      volume.value = saved.volume
-      if (canAdjustVolume) track.volume = volume.valueAsNumber / 100
-      if (Number.isFinite(saved.time)) track.currentTime = saved.time
-    }
-  } catch {}
-  renderMusic()
-  syncMusic()
-})
+if (!music) $('.player').hidden = true
 
 function repoLink(repo, text = repo) {
   return `<a href="${profile}/${repo}" ${external}>${text}${icon('external')}</a>`
@@ -323,7 +250,10 @@ $('.theme-control').addEventListener('keydown', event => {
   themePicker.focus()
 })
 document.addEventListener('visibilitychange', renderTheme)
-window.addEventListener('pageshow', renderTheme)
+window.addEventListener('pageshow', () => {
+  music?.restore()
+  renderTheme()
+})
 window.addEventListener('focus', renderTheme)
 $('#motion').onclick = () => {
   paused = !paused
@@ -382,7 +312,6 @@ function initPage(renderContent) {
     label($('#close-dialog'), t('close'))
     renderTheme()
     renderMotion()
-    renderMusic()
     renderContent()
     renderAbout()
   }
