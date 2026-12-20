@@ -145,19 +145,19 @@ const guides = {
     ref: ['docs/architecture.md', 'docs/architecture.en.md'],
     nodes: [[13, '图数据写入', 'Graph writes', 'HTTP · SDK'], [7, '租户分组', 'Tenant group', 'Local · Raft'], [11, '版本发布', 'Publication', 'Parquet · Manifest'], [9, '关系查询', 'Graph queries', 'GraphQL · DSL']],
     zh: {
-      architecture: '实体和边按照租户归属进入对应的数据组。写入可以直接提交，也可以经过预写日志。数据组将变更写入本地 Parquet 文件，更新清单后才把新版本交给读端，查询按需使用图视图和索引。',
+      architecture: '下图展示 2.x 本地磁盘版的写入路径。实体和边按照租户归属进入对应的数据组。写入可以直接提交，也可以经过预写日志。数据组将变更写入本地 Parquet 文件，更新清单后才把新版本交给读端，查询按需使用图视图和索引。',
       features: [
         ['增量更新图结构', '实体、边、邻接目录和字段索引采用分片写时复制。一次修改只需复制涉及的分片，其余部分可以沿用已有结构。'],
         ['区分接收与发布', '启用 WAL 时，接收成功和新版本可查询是两个时间点。写入回执用于追踪处理结果，重启后可以重放尚未完成的工作。'],
-        ['副本和分片各司其职', '同一组内的 Raft 副本各自使用本地盘。要分散不同租户的负载，可以把租户迁移到其他组，对象存储仅在需要快照备份时使用。'],
+        ['两种存储方式', '2.x 的 Raft 副本各自使用本地盘，可将快照备份到对象存储。3.x 将图数据、索引和采集日志保存在对象存储中，可在共享存储上扩展读节点。'],
       ],
     },
     en: {
-      architecture: 'Entities and edges go to the data group that owns their tenant. Writes commit directly or pass through a write-ahead log. The group stores changes in local Parquet files and publishes a manifest before exposing the new version to graph views and indexes.',
+      architecture: 'The diagram follows a write in the local-disk 2.x edition. Entities and edges go to the group that owns their tenant. Writes commit directly or pass through a write-ahead log. The group stores changes in local Parquet files and publishes a manifest before exposing the new version to graph views and indexes.',
       features: [
         ['Incremental graph updates', 'Entities, edges, adjacency directories and field indexes use sharded copy-on-write structures. A change copies the affected shards and reuses the rest.'],
         ['Admission and publication', 'With the WAL enabled, a write can be accepted before it becomes queryable. Receipts track the outcome and unfinished work can be replayed after restart.'],
-        ['Replication and placement', 'Raft replicas in a group use independent local disks. Move tenants between groups to spread load. Object storage is optional for snapshot backups.'],
+        ['Storage options', 'In 2.x, Raft replicas use independent disks with optional snapshot backups in object storage. In 3.x, object storage holds graph data, indexes and ingestion logs. Additional readers can share that storage.'],
       ],
     },
   },
@@ -223,21 +223,21 @@ const guides = {
   },
   simpledb: {
     ref: ['docs/USER_GUIDE.md', 'docs/USER_GUIDE_EN.md'],
-    nodes: [[13, '客户端', 'Client', 'HTTP · SQL'], [8, '分布式路由', 'Router', 'Multi-Cell'], [17, '分区写入', 'Cell writer', 'Primary · MVCC'], [11, '持久化存储', 'Durable storage', 'OpenDAL · S3']],
+    nodes: [[13, '客户端', 'Client', 'HTTP · SQL'], [8, '分区路由', 'Shard routing', 'SQL · Meta Raft'], [17, '分片预写', 'Prewrite', 'Data Raft · MVCC'], [11, '事务决议', 'Commit decision', 'Percolator · 2PC']],
     zh: {
-      architecture: '在多分区部署中，Router 根据全局目录和分区键将 SQL 拆分到目标 Cell。每个 Cell 的 Primary 执行本地事务，预写日志和 LSM 数据文件通过 OpenDAL 存入共享存储。跨 Cell 的事务由路由层协调提交。',
+      architecture: '以跨分片写入为例，客户端可以连接任意集群节点。该节点解析 SQL，根据 Meta Raft 管理的目录和分区规则定位数据组。各组检查版本冲突，把预写数据和锁写入各自的 Raft 日志。主分片记录事务决议，其他分片据此提交或回滚。',
       features: [
-        ['让相关数据靠近', '表可以按哈希、键或范围分区。将经常一起查询的表放进同一分区组，可减少跨节点传输，数据增长后还可以在线拆分分区。'],
-        ['根据事务范围选择提交路径', '局限在单个 Cell 的事务可走一阶段提交。跨分片写入采用 Percolator 两阶段提交协议，也提供异步提交路径。'],
-        ['读取自己的写入', '写入成功后，客户端可以把最低日志序号放进下一次读取的 X-DB-Min-LSN 请求头，用它约束可接受的读取进度。'],
+        ['单机可选多种存储后端', '临时验证可以用内存模式。需要重启后保留数据时，可选择本地目录或 S3、GCS 等对象存储。'],
+        ['元数据和业务数据分开复制', 'Meta Raft 管理目录、分片位置和时间戳窗口。各个 Data Raft 组独立选举 Leader，副本将日志持久化到节点自己的存储卷。'],
+        ['断线后查询事务结果', '跨分片事务通过 Percolator 两阶段提交保证原子性。如果写入后连接中断，客户端可以用原事务 ID 查询提交结果，再决定是否重试。'],
       ],
     },
     en: {
-      architecture: 'In a multi-cell deployment the Router uses a global catalog and partition keys to distribute SQL. A Primary executes local transactions in each Cell. OpenDAL writes the log and LSM files to shared storage. The Router coordinates commits that span multiple Cells.',
+      architecture: 'A cross-shard write can enter through any cluster node. The node parses SQL and uses the catalog maintained by Meta Raft to locate the participating data groups. Each group checks for version conflicts and records provisional writes and locks in its Raft log. The primary shard records the decision that tells the other shards to commit or roll back.',
       features: [
-        ['Keep related rows together', 'Tables can be partitioned by hash, key or range. Colocate frequently joined tables in a partition group to reduce network transfers, then split partitions online as they grow.'],
-        ['Commit by transaction scope', 'Eligible single-cell transactions can commit in one phase. Cross-shard writes use Percolator two-phase commit, with an asynchronous commit path also available.'],
-        ['Read your own writes', 'After a successful write, a client can send the minimum log sequence number in the X-DB-Min-LSN header on its next read to require sufficient progress.'],
+        ['Choose storage for a single node', 'Run in memory for a temporary experiment. To retain data across restarts, select a local directory or an object store such as S3 or GCS.'],
+        ['Replicate metadata and data separately', 'Meta Raft manages the catalog, shard placement and timestamp windows. Each Data Raft group elects its own leader and persists its log on local replica volumes.'],
+        ['Check a transaction after a disconnect', 'Percolator two-phase commit makes cross-shard writes atomic. If the connection drops before confirmation, look up the outcome with the original transaction ID before retrying.'],
       ],
     },
   },

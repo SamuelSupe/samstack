@@ -112,6 +112,7 @@ function projectDetail(p) {
   const { architecture, features } = guide[lang]
   const reference = Array.isArray(guide.ref) ? local(guide.ref) : guide.ref
   const links = {
+    graphdb: [repoLink('graphdb/blob/3.0/' + reference, local(['3.x 系统架构', '3.x architecture']))],
     graphlake: [repoLink('graphlake-docs', t('docs'))],
     'git-rg': [repoLink('homebrew-tap', 'Homebrew'), repoLink('scoop-bucket', 'Scoop')],
   }[p.repo] || []

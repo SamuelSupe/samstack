@@ -7,7 +7,8 @@ function createLandscape(stage) {
   if (!ctx) return null
   const { width, height } = canvas
   const { sin, cos, round, PI } = Math
-  let atlas, night, timer, lastTick
+  const visitors = createVisitors(stage, ctx)
+  let atlas, ground, skyTint, night, season, timer, lastTick
   let seconds = 0
   let visible = false
   let paused = true
@@ -93,20 +94,77 @@ function createLandscape(stage) {
     ctx.globalAlpha = 1
   }
 
+  function butterflies() {
+    for (let i = 0; i < 9; i++) {
+      const t = seconds * (.65 + i % 3 * .18) + 2.4 * i
+      const x = round(524 + (i * 53) % 207 + 16 * sin(t) + 6 * sin(2.2 * t))
+      const y = round(158 + 11 * cos(1.7 * t) + 4 * sin(3.2 * t) + (i % 3) * 7)
+      const wing = round(1 + sin(seconds * 15 + i))
+      ctx.fillStyle = '#512d37'
+      ctx.fillRect(x, y, 1, 2)
+      ctx.fillStyle = i % 2 ? '#ffbe36' : '#fffcd4'
+      ctx.fillRect(x - wing, y - 1, wing, 2)
+      ctx.fillRect(x + 1, y - 1, wing, 2)
+    }
+  }
+
+  // Each particle follows a continuous path from above the sky to below the
+  // foreground. Near flakes and leaves move faster than distant ones.
+  function drift() {
+    const snow = season === 'winter'
+    const petals = season === 'spring'
+    const colors = petals ? ['#fff4ef', '#ffaac6', '#f785ad'] : ['#ffcf51', '#f58732', '#d95622']
+    for (let i = 1; i <= (snow ? 310 : 88); i++) {
+      const depth = (i * 71 % 101) / 100
+      const speed = (snow ? 6 : petals ? 9 : 12) * (1 + 1.6 * depth)
+      const fall = (seconds * speed + i * 97.3) % (height + 12)
+      const angle = seconds * (1.25 + depth) + i * 1.7
+      const breeze = sin(angle * .64) * (snow ? 4 : 10) + sin(seconds * .5) * 5
+      const x = round((i * 293.1 + width - fall * (snow ? .3 : .82) + breeze) % width)
+      const y = round(fall - 6 + (snow ? 0 : 3 * cos(angle)))
+      const near = depth > .79
+      // Keep the text side quiet without a sharp edge through the sky.
+      const contrast = y < 148 ? Math.min(1, Math.max(.14, (x - 392) / 116)) : 1
+      ctx.globalAlpha = contrast * (.4 + .58 * depth)
+      if (snow) {
+        ctx.fillStyle = '#f8fdff'
+        ctx.fillRect(x, y, near ? 2 : 1, near ? 2 : 1)
+        if (depth > .96) {
+          ctx.fillRect(x - 1, y, 4, 1)
+          ctx.fillRect(x, y - 1, 1, 4)
+        }
+      } else {
+        const tilt = round(sin(angle * 1.5))
+        ctx.fillStyle = colors[i % 3]
+        ctx.fillRect(x, y, near ? 3 : 2, 1)
+        ctx.fillRect(x + tilt, y - 1, near ? 2 : 1, 1)
+        if (!petals && near) ctx.fillRect(x + tilt * 2, y - 2, 2, 1)
+      }
+    }
+    ctx.globalAlpha = 1
+  }
+
   function draw() {
     layer(0)
     if (night) stars()
     layer(1, 2.4)
     layer(2, 5.6)
-    if (!night) swifts()
+    if (skyTint) {
+      ctx.fillStyle = skyTint
+      ctx.fillRect(0, 0, width, height)
+    }
+    if (!night && season !== 'winter') swifts()
     reflections()
-    layer(3)
-    if (night) fireflies()
+    ctx.drawImage(ground, 0, 0)
+    visitors(seconds)
+    if (season !== 'summer') drift()
+    else if (night) fireflies()
+    else butterflies()
   }
 
   function updatePlayback() {
     clearInterval(timer)
-    const running = visible && !document.hidden && !paused && atlas?.naturalHeight === 4 * height
+    const running = visible && !document.hidden && !paused && !!ground
     stage.classList.toggle('running', !!running)
     if (!running) return
     lastTick = performance.now()
@@ -125,17 +183,36 @@ function createLandscape(stage) {
   }).observe(stage)
   document.addEventListener('visibilitychange', updatePlayback)
 
+  function paintScene() {
+    ground = seasonalGround(atlas, season, night)
+    skyTint = null
+    if (season === 'autumn' || season === 'winter') {
+      // On phones the canvas begins below the header's solid sky.
+      const tint = season === 'winter' ? '#accff4' : night ? '#db6766' : '#ffbb60'
+      skyTint = ctx.createLinearGradient(0, 0, 0, 65)
+      skyTint.addColorStop(0, tint + '00')
+      skyTint.addColorStop(1, tint + (season === 'winter' ? '23' : night ? '1a' : '38'))
+    }
+    draw()
+  }
+
   return {
-    setTheme(isNight) {
-      if (isNight === night) return
+    setScene(isNight, nextSeason) {
+      if (isNight === night && nextSeason === season) return
+      season = nextSeason
+      if (isNight === night) {
+        if (ground) paintScene()
+        return
+      }
       night = isNight
       const image = new Image()
       atlas = image
+      ground = null
       updatePlayback()
       ctx.clearRect(0, 0, width, height)
       image.onload = () => {
-        if (image !== atlas || image.naturalHeight !== height * 4) return
-        draw()
+        if (image !== atlas || image.naturalHeight !== height * 4 || image.naturalWidth !== width) return
+        paintScene()
         updatePlayback()
       }
       image.src = new URL(night ? 'night.png?v=2' : 'day.png?v=2', sceneryURL)

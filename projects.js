@@ -1,10 +1,10 @@
-// Public repositories and star counts from github.com/SamuelSupe, 2026-12-18.
+// Public repositories and star counts from github.com/SamuelSupe, 2026-12-20.
 // The first six follow the pinned order. Icon indices refer to assets/sprites.png.
 const projects = [
   {
     repo: 'rgnix', name: 'rgnix', category: 'cloud', icon: 0,
     website: ['https://samuelsupe.github.io/rgnix/zh/', 'https://samuelsupe.github.io/rgnix/'],
-    lang: 'Rust', stars: 10, tags: 'Kubernetes · Wasm',
+    lang: 'Rust', stars: 11, tags: 'Kubernetes · Wasm',
     zh: ["可编程的 Kubernetes 网关与 HTTP 反向代理，支持 Wasm 路由与渐进式发布。",
          "可以把它放在集群入口，按请求内容选择后端，再逐步放大新版本的流量。也可以脱离 Kubernetes，独立运行一个 HTTP 反向代理。"],
     en: ["A programmable Kubernetes gateway and HTTP reverse proxy with Wasm routing and progressive rollouts.",
@@ -64,11 +64,11 @@ const projects = [
   {
     repo: 'graphdb', name: 'GGraphDB', category: 'db', icon: 7,
     website: ['https://samuelsupe.github.io/graphdb/zh/', 'https://samuelsupe.github.io/graphdb/'],
-    lang: 'Go', stars: 6, tags: 'GraphQL · Raft',
-    zh: ["多租户属性图数据库，存储实体及其关系，支持图查询、租户分片和 Raft 复制。",
-         "适合需要持续写入和维护关系数据的应用。可从单进程、本地磁盘起步，在管理控制台中维护图数据，再按可用性和容量需求增加副本或分片。"],
-    en: ["A multi-tenant property graph database with graph queries, tenant sharding and Raft replication.",
-         "Store and maintain entities and relationships as they change. Start on one local disk, manage data in the built-in console and add replicas or tenant shards when needed."],
+    lang: 'Go', stars: 6, tags: 'GraphQL · Raft · S3',
+    zh: ["多租户属性图数据库，可用 GraphQL 或 JSON DSL 查询实体和关系，提供本地磁盘版和对象存储版。",
+         "GitHub 主分支维护 2.x 本地磁盘版。官网默认展示的 3.x 来自 3.0 分支，使用 S3 兼容存储，支持按时间或版本回看历史图并创建独立分支。"],
+    en: ["A multi-tenant property graph database with GraphQL and JSON DSL queries, available for local disks or object storage.",
+         "The main branch tracks the local-disk 2.x line. The website opens on 3.x, built from the 3.0 branch. It uses S3-compatible storage and lets you read historical graphs by time or version and branch from them."],
   },
   {
     repo: 'mcphub', name: 'MCPHub', category: 'ai', icon: 8,
@@ -97,11 +97,12 @@ const projects = [
   },
   {
     repo: 'simpledb', name: 'SimpleDB', category: 'db', icon: 11,
-    lang: 'Rust', stars: 1, tags: 'OLTP · SQL · JSON · S3',
-    zh: ["以对象存储为持久层的多租户事务数据库，支持 SQL、JSON 和跨分片事务。",
-         "计算节点共享持久化数据。可以从单个分区开始，在数据量增长时按分片路由请求，并通过内置 Studio 管理和查询数据。"],
-    en: ["A multi-tenant transactional database for SQL and JSON with object storage and cross-shard transactions.",
-         "Compute nodes share a persistent layer. Start with a single cell and route requests across shards as data grows. Use the built-in Studio to explore and manage data."],
+    website: ['https://samuelsupe.github.io/simpledb/', 'https://samuelsupe.github.io/simpledb/en/'],
+    lang: 'Rust', stars: 1, tags: 'OLTP · SQL · JSONB · Multi-Raft · S3',
+    zh: ["支持 SQL 和 JSONB 的多租户事务数据库，可单机运行，也可部署为原生 Multi-Raft 集群。",
+         "可以在内置 Studio 中建表，用 SQL 查询 JSON 字段。单机和集群共用一个可执行文件，集群节点内置路由和共识服务，无需单独部署 etcd。"],
+    en: ["A multi-tenant SQL and JSONB database that runs on a single node or as a native Multi-Raft cluster.",
+         "Create tables and query JSON fields in the built-in Studio. The same binary runs both modes. Each cluster node handles routing and consensus without an external coordinator such as etcd."],
   },
   {
     repo: 'numpygo', name: 'numpygo', category: 'dev', icon: 12,

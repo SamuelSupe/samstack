@@ -68,7 +68,7 @@ $('nav').insertAdjacentHTML('beforeend', `
 $('body').insertAdjacentHTML('beforeend', `
 <footer class="wrap">
   <a href="https://github.com/SamuelSupe?tab=repositories" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#github"/></svg>SamuelSupe</a>
-  <span data-label="snapshot">GitHub 数据更新于 2026-12-18</span>
+  <span data-label="snapshot">GitHub 数据更新于 2026-12-20</span>
   <a href="#top"><span data-label="top">回到顶部</span><svg class="icon"><use href="#up"/></svg></a>
 </footer>
 <dialog aria-labelledby="detail-title">
@@ -109,7 +109,7 @@ const copy = {
   clear: ['清空搜索', 'Clear search'],
   empty: ['没有找到匹配的项目', 'No matching projects'],
   reset: ['查看全部项目', 'View all projects'],
-  snapshot: ['GitHub 数据更新于 2026-12-18', 'GitHub snapshot · Dec 18, 2026'],
+  snapshot: ['GitHub 数据更新于 2026-12-20', 'GitHub snapshot · Dec 20, 2026'],
   top: ['回到顶部', 'Back to top'],
   close: ['关闭', 'Close'],
   day: ['切换到日间模式', 'Use light theme'],
@@ -155,18 +155,20 @@ function renderTheme() {
   clearTimeout(themeTimer)
   const now = new Date()
   const theme = currentTheme(now)
+  const season = currentSeason(now)
   const night = theme === 'night'
   root.dataset.theme = theme
+  root.dataset.season = season
   label($('#theme'), t(night ? 'day' : 'night'))
   $('#theme use').setAttribute('href', night ? '#sun' : '#moon')
   label(themePicker, t('chooseTheme'))
   for (const button of themeOptions.children) {
     button.setAttribute('aria-pressed', button.dataset.mode === themeMode)
   }
-  landscape?.setTheme(night)
+  landscape?.setScene(night, season)
   music?.setTheme(theme)
-  // Recheck at minute boundaries so clock and time-zone changes take effect too.
-  if (themeMode === 'auto' && !document.hidden) {
+  // A pinned day/night preference still follows the calendar and local time zone.
+  if (!document.hidden) {
     themeTimer = setTimeout(renderTheme, 60_000 - now.getTime() % 60_000)
   }
 }
