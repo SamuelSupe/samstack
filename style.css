@@ -127,24 +127,34 @@ nav { height: clamp(76px, 6vw, 90px); gap: 32px; font-size: 15px; font-weight: 6
 .theme-control { position: relative; display: flex; z-index: 1; margin-right: -6px }
 #theme { width: 32px }
 #theme .icon { width: 22px; height: 22px; stroke-width: 2 }
-#theme-picker { width: 24px }
+#theme-picker { width: 46px; gap: 3px }
+.season-mark { width: 18px; height: 18px; flex: none; shape-rendering: crispEdges }
 #theme-picker .icon { width: 17px; height: 17px; stroke-width: 2.3 }
 #theme-picker[aria-expanded="true"] .icon { transform: rotate(180deg) }
 .navlinks a:hover, #theme:hover, #theme-picker:hover { opacity: .62 }
 #theme-options {
-  position: absolute; top: calc(100% + 6px); right: 0; width: 220px; padding: 6px;
+  position: absolute; top: calc(100% + 4px); right: 0; width: min(328px, 100vw - 28px); padding: 8px;
   color: var(--ink); background: var(--paper); border: 1px solid var(--line);
   border-radius: 13px; box-shadow: 0 8px 30px #10203924;
 }
-#theme-options button {
-  width: 100%; display: flex; justify-content: start; gap: 11px; text-align: left;
-  padding: 9px 10px; border-radius: 8px; font-size: 14px; font-weight: 500;
+#theme-options .option-title {
+  display: flex; align-items: center; justify-content: space-between; margin: 0 3px 4px;
+  font-size: 13px; font-weight: 650; line-height: 16px;
 }
+#theme-options small { color: var(--muted); font-size: 12px; font-weight: 500 }
+#theme-options .choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px }
+#theme-options .choices + .option-title { margin-top: 8px }
+#theme-options .seasons { grid-template-columns: repeat(5, minmax(0, 1fr)) }
+#theme-options button {
+  gap: 5px; border-radius: 7px; min-height: 32px; font-size: 13px;
+  line-height: 16px; font-weight: 500; outline-offset: -2px;
+}
+#theme-options .seasons button { flex-direction: column; gap: 3px; min-height: 44px; font-size: 12px }
+#theme-options .icon { width: 16px; height: 16px }
 #theme-options button:hover, #theme-options button:focus-visible { background: var(--soft) }
-#theme-options small { display: block; color: var(--muted); font-size: 12px; margin-top: 3px }
-#theme-options .icon { width: 18px; height: 18px }
-#theme-options .tick { margin-left: auto; color: var(--focus); stroke-width: 2.4 }
-#theme-options [aria-pressed="false"] .tick { visibility: hidden }
+#theme-options button[aria-pressed="true"] {
+  color: var(--focus); background: var(--soft); font-weight: 650; box-shadow: inset 0 0 0 1px currentColor;
+}
 .intro { position: absolute; top: 29.8% }
 h1 { width: clamp(380px, 33.8vw, 500px); line-height: 0 }
 .title-art { width: 100%; height: auto; filter: drop-shadow(0 4px 0 var(--shadow)) }
@@ -326,6 +336,8 @@ dialog::backdrop { background: #101e3375; backdrop-filter: blur(4px) }
   .utilities { padding: 0; gap: 12px }
   .utilities::before { display: none }
   .utilities button { font-size: 13px }
+  #theme-options button { min-height: 40px }
+  #theme-options .seasons button { min-height: 50px }
   .navlinks { gap: 18px }
   .intro { top: 94px; width: calc(100% - 40px) }
   h1 { width: min(315px, 75vw) }
@@ -374,21 +386,20 @@ dialog::backdrop { background: #101e3375; backdrop-filter: blur(4px) }
   :lang(en) #categories { display: flex; flex-wrap: wrap; gap: 3px }
   :lang(en) #categories button { padding: 0 8px }
 }
-@media (max-width: 476px) {
+@media (max-width: 490px) {
   .brand { font-size: 0; gap: 0 }
   nav { gap: 16px }
   .navlinks { gap: 15px }
 }
 @media (max-width: 420px) {
   .brand img { width: 27px; height: 27px }
-  nav { font-size: 13px }
+  nav { font-size: 13px; gap: 12px }
+  .navlinks { gap: 10px }
   .utilities { gap: 6px }
   #theme { width: 27px }
-  #theme-picker { width: 21px }
+  #theme-picker { width: 40px }
 }
 @media (max-width: 375px) {
-  nav { gap: 12px }
-  .navlinks { gap: 10px }
   .wrap, .intro { width: calc(100% - 32px) }
   .intro p, :lang(en) .intro p { font-size: 14px }
   #categories button { padding: 0 2px }
@@ -398,10 +409,12 @@ dialog::backdrop { background: #101e3375; backdrop-filter: blur(4px) }
   #detail h2 { font-size: 20px }
   .meta { gap: 11px }
 }
-@media (max-width: 350px) {
+@media (max-width: 360px) {
   nav { gap: 7px; font-size: 12px }
   .navlinks { gap: 7px }
   .locale button { padding-inline: 2px }
+  .utilities { gap: 4px }
+  #theme-picker { width: 36px; gap: 1px }
 }
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto }

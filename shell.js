@@ -1,5 +1,14 @@
 const $ = selector => document.querySelector(selector)
 const root = document.documentElement
+const seasonNames = ['spring', 'summer', 'autumn', 'winter']
+let seasonMode = 'auto'
+function restoreSeason() {
+  try {
+    const preview = sessionStorage.getItem('samstack.season')
+    seasonMode = seasonNames.includes(preview) ? preview : 'auto'
+  } catch {}
+}
+restoreSeason()
 
 $('body').insertAdjacentHTML('afterbegin', `
 <svg class="definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -10,7 +19,25 @@ $('body').insertAdjacentHTML('afterbegin', `
   <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 1v2.5m0 17V23M1 12h2.5m17 0H23M4.2 4.2 6 6m12 12 1.8 1.8m0-15.6L18 6M6 18l-1.8 1.8"/></symbol>
   <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l4 2.5"/></symbol>
   <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
-  <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="spring" viewBox="0 0 16 16">
+    <path fill="#ce476e" d="M6 1h4v2h2v2h3v5h-3v4H9v-2H7v2H3v-4H1V5h3V3h2z"/>
+    <path fill="#ff98b5" d="M6 1h4v4h4v4h-4v1h2v3H9v-2H7v2H4v-3h2V9H2V5h4z"/>
+    <path fill="#ffdf7d" d="M6 6h4v4H6z"/><path fill="#fff0ec" d="M6 2h2v2H6zM3 5h2v2H3z"/>
+  </symbol>
+  <symbol id="summer" viewBox="0 0 16 16">
+    <path fill="#247752" d="M1 3h5v1h2v2h1V4h2V2h4v6h-2v2h-3v1H9v4H7v-4H4V9H2V7H1z"/>
+    <path fill="#73c94f" d="M1 3h5v1h2v4H4V7H2V6H1zM9 8V4h2V2h4v3h-2v2h-2v1z"/>
+    <path fill="#cdf88a" d="M2 3h3v2H2zM11 2h3v2h-3z"/>
+  </symbol>
+  <symbol id="autumn" viewBox="0 0 16 16">
+    <path fill="#c94c2b" d="M7 1h2v2h2v4h2V5h2v5h-2v2h-3v1H8v2H6v-3H3v-2H1V5h3v2h1V3h2z"/>
+    <path fill="#fb8b2b" d="M7 1h2v3h1v6H5V7H3V6H1v2h2v2h4V8H6V4h1zM10 7h3V5h2v3h-2v2h-3z"/>
+    <path fill="#ffd268" d="M7 2h2v4H7zM1 5h2v2H1zM13 5h2v2h-2z"/>
+  </symbol>
+  <symbol id="winter" viewBox="0 0 16 16">
+    <path fill="#409ad2" d="M7 0h2v3h2v2H9v2h2V5h2v2h3v2h-3v2h-2V9H9v2h2v2H9v3H7v-3H5v-2h2V9H5v2H3V9H0V7h3V5h2v2h2V5H5V3h2z"/>
+    <path fill="#b9efff" d="M7 4h2v8H7zM4 7h8v2H4zM2 2h2v2H2zM12 2h2v2h-2zM2 12h2v2H2zM12 12h2v2h-2z"/>
+  </symbol>
   <symbol id="search" viewBox="0 0 24 24"><circle cx="10.7" cy="10.7" r="7.3"/><path d="m16.2 16.2 5 5"/></symbol>
   <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
   <symbol id="list" viewBox="0 0 24 24"><path d="M8.5 5.5H21m-12.5 6.5H21M8.5 18.5H21M3 5.5h1m-1 6.5h1m-1 6.5h1"/></symbol>
@@ -50,17 +77,24 @@ $('nav').insertAdjacentHTML('beforeend', `
   </div>
   <div class="theme-control">
     <button id="theme" aria-label="切换到夜间模式"><svg class="icon"><use href="#moon"/></svg></button>
-    <button id="theme-picker" aria-controls="theme-options" aria-expanded="false" aria-label="选择昼夜模式">
+    <button id="theme-picker" aria-controls="theme-options" aria-expanded="false" aria-label="选择昼夜与季节">
+      <svg class="season-mark" aria-hidden="true"><use/></svg>
       <svg class="icon"><use href="#chevron"/></svg>
     </button>
     <div id="theme-options" role="group" aria-labelledby="theme-picker" hidden>
-      <button data-mode="auto">
-        <svg class="icon"><use href="#clock"/></svg>
-        <span><span data-label="autoMode"></span><small data-label="dayHours"></small></span>
-        <svg class="icon tick"><use href="#check"/></svg>
-      </button>
-      <button data-mode="day"><svg class="icon"><use href="#sun"/></svg><span data-label="dayMode"></span><svg class="icon tick"><use href="#check"/></svg></button>
-      <button data-mode="night"><svg class="icon"><use href="#moon"/></svg><span data-label="nightMode"></span><svg class="icon tick"><use href="#check"/></svg></button>
+      <div class="option-title"><span id="light-title" data-label="lighting"></span><small data-label="dayHours"></small></div>
+      <div class="choices" role="group" aria-labelledby="light-title">
+        <button data-mode="auto"><svg class="icon"><use href="#clock"/></svg><span data-label="automatic"></span></button>
+        <button data-mode="day"><svg class="icon"><use href="#sun"/></svg><span data-label="dayName"></span></button>
+        <button data-mode="night"><svg class="icon"><use href="#moon"/></svg><span data-label="nightName"></span></button>
+      </div>
+      <div class="option-title"><span id="season-title" data-label="season"></span><small id="local-season"></small></div>
+      <div class="choices seasons" role="group" aria-labelledby="season-title">
+        <button data-season-mode="auto"><svg class="icon"><use href="#clock"/></svg><span data-label="automatic"></span></button>
+        ${seasonNames.map(name => `<button data-season-mode="${name}">
+          <svg class="season-mark" aria-hidden="true"><use href="#${name}"/></svg><span data-label="${name}"></span>
+        </button>`).join('')}
+      </div>
     </div>
   </div>
 </div>`)
@@ -114,7 +148,17 @@ const copy = {
   close: ['关闭', 'Close'],
   day: ['切换到日间模式', 'Use light theme'],
   night: ['切换到夜间模式', 'Use dark theme'],
-  chooseTheme: ['选择昼夜模式', 'Choose theme'],
+  chooseTheme: ['选择昼夜与季节', 'Choose theme and season'],
+  lighting: ['昼夜', 'Day & night'],
+  automatic: ['自动', 'Auto'],
+  dayName: ['白天', 'Day'],
+  nightName: ['夜晚', 'Night'],
+  season: ['季节', 'Season'],
+  autoSeason: ['跟随当地季节', 'Follow local season'],
+  spring: ['春季', 'Spring'],
+  summer: ['夏季', 'Summer'],
+  autumn: ['秋季', 'Autumn'],
+  winter: ['冬季', 'Winter'],
   autoMode: ['跟随当地时间', 'Follow local time'],
   dayHours: ['白天 06:00–18:00', 'Daytime 06:00–18:00'],
   dayMode: ['固定白天', 'Always light'],
@@ -155,19 +199,27 @@ function renderTheme() {
   clearTimeout(themeTimer)
   const now = new Date()
   const theme = currentTheme(now)
-  const season = currentSeason(now)
+  const localSeason = currentSeason(now)
+  const season = seasonMode === 'auto' ? localSeason : seasonMode
   const night = theme === 'night'
   root.dataset.theme = theme
   root.dataset.season = season
   label($('#theme'), t(night ? 'day' : 'night'))
   $('#theme use').setAttribute('href', night ? '#sun' : '#moon')
   label(themePicker, t('chooseTheme'))
-  for (const button of themeOptions.children) {
+  themePicker.querySelector('.season-mark use').setAttribute('href', '#' + season)
+  $('#local-season').textContent = local([`当地 · ${t(localSeason)}`, `Local · ${t(localSeason)}`])
+  for (const button of themeOptions.querySelectorAll('[data-mode]')) {
+    label(button, t(button.dataset.mode + 'Mode'))
     button.setAttribute('aria-pressed', button.dataset.mode === themeMode)
+  }
+  label($('[data-season-mode="auto"]'), t('autoSeason'))
+  for (const button of themeOptions.querySelectorAll('[data-season-mode]')) {
+    button.setAttribute('aria-pressed', button.dataset.seasonMode === seasonMode)
   }
   landscape?.setScene(night, season)
   music?.setTheme(theme)
-  // A pinned day/night preference still follows the calendar and local time zone.
+  // Either setting can follow the local clock while the other is pinned.
   if (!document.hidden) {
     themeTimer = setTimeout(renderTheme, 60_000 - now.getTime() % 60_000)
   }
@@ -248,9 +300,16 @@ function updateLanguageURL() {
 $('#theme').onclick = () => selectTheme(root.dataset.theme === 'night' ? 'day' : 'night')
 themePicker.onclick = () => toggleThemeOptions(themeOptions.hidden)
 themeOptions.onclick = event => {
-  const option = event.target.closest('[data-mode]')
+  const option = event.target.closest('button')
   if (!option) return
-  selectTheme(option.dataset.mode)
+  if (option.dataset.seasonMode) {
+    seasonMode = option.dataset.seasonMode
+    try { sessionStorage.setItem('samstack.season', seasonMode) } catch {}
+    renderTheme()
+    toggleThemeOptions(false)
+  } else {
+    selectTheme(option.dataset.mode)
+  }
   themePicker.focus({ preventScroll: true })
 }
 for (const type of ['click', 'focusin']) {
@@ -264,7 +323,8 @@ $('.theme-control').addEventListener('keydown', event => {
   themePicker.focus()
 })
 document.addEventListener('visibilitychange', renderTheme)
-window.addEventListener('pageshow', () => {
+window.addEventListener('pageshow', event => {
+  if (event.persisted) restoreSeason()
   music?.restore()
   renderTheme()
 })
